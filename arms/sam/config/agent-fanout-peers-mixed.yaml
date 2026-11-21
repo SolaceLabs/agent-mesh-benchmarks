@@ -1,0 +1,85 @@
+# Fan-out study, peers-mixed arm: as peers-ref, but the Investigator runs on a
+# cheaper model (BENCH_PEER_MODEL, default claude-haiku-5-5) while the
+# orchestrator stays on BENCH_MODEL.
+apps:
+  - name: bench_orchestrator
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "BenchAgent"
+      display_name: "Orchestrator"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: "You are an orchestrator. You do not read logs yourself. Delegate each investigation to the Investigator agent, one request per investigation, then give the user the final answer in the format they asked for. If the user asks for files, have the Investigator save each one under the requested name and do not rewrite them yourself."
+      max_llm_calls_per_task: 100
+
+      agent_card:
+        description: "Orchestrator: routes requests to specialist agents and presents their results."
+      agent_card_publishing: { interval_seconds: 10 }
+      agent_discovery: { enabled: true }
+      inter_agent_communication:
+        allow_list: ["Investigator"]
+        request_timeout_seconds: 1800
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/agent-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+      tools:
+        - tool_type: builtin
+          tool_name: "load_artifact"
+
+  - name: bench_investigator
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "Investigator"
+      display_name: "Log investigator"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_PEER_MODEL, claude-haiku-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: "You are an on-call log investigator. When asked to produce a file, save it as an artifact under the requested name and reply with the answer and the file name, not the file's content."
+      max_llm_calls_per_task: 100
+
+      agent_card:
+        description: "Log investigator: answers questions about service logs by fetching raw log exports and analysing them."
+      agent_card_publishing: { interval_seconds: 10 }
+      agent_discovery: { enabled: true }
+      inter_agent_communication:
+        allow_list: []
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/investigator-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+      tools:
+        - tool_type: builtin
+          tool_name: "execute_python_code"
+          timeout_seconds: 300
+        - tool_type: mcp
+          connection_params:
+            type: stdio
+            command: "${BENCH_MCP_PYTHON}"
+            # By path, not -m: the stdio launcher does not apply a working directory.
+            args: ["${BENCH_ROOT}/logsession/mcp_server.py"]

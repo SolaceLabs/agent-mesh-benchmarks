@@ -1,0 +1,122 @@
+# Workflow arm for the recurring report with a note: the SQL tool node of
+# workflow-weekly.yaml, then one agent node that writes the note from the query's
+# preview alone (no data file, no conversation history). Invoked as
+# "WeeklyReportNotes" with the same structured input, one call per week.
+apps:
+  - name: weekly_analyst
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "WeeklyAnalyst"
+      display_name: "Weekly analyst"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: "You write short notes about weekly sales reports."
+      max_llm_calls_per_task: 10
+      enable_examples: false
+
+      input_schema:
+        type: object
+        properties:
+          week_start: {type: string}
+          top_customers_preview: {type: array, items: {type: object}, description: "The week's top customers, best first (preview rows)"}
+        required: [week_start, top_customers_preview]
+      output_schema:
+        type: object
+        properties:
+          note: {type: string}
+        required: [note]
+
+      agent_card:
+        description: "Writes a one-sentence note about a weekly top-customers report."
+      agent_card_publishing: { interval_seconds: 10 }
+      agent_discovery: { enabled: true }
+      inter_agent_communication:
+        allow_list: []
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/analyst-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+      tools:
+        - tool_type: builtin
+          tool_name: "list_artifacts"
+
+  - name: weekly_report_notes_workflow
+    broker:
+      dev_mode: true
+    app_config:
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      name: "WeeklyReportNotes"
+      display_name: "Weekly top-customers report with a note"
+      max_workflow_execution_time_seconds: 300
+      default_node_timeout_seconds: 120
+
+      tools:
+        - tool_type: builtin
+          tool_name: "query_data_with_sql"
+
+      workflow:
+        version: "1.0.0"
+        description: "Top customers by completed-order revenue for one week, saved as a CSV file, with a one-sentence note."
+        input_schema:
+          type: object
+          properties:
+            week_start: {type: string, description: "First day, YYYY-MM-DD"}
+            week_end: {type: string, description: "Last day, YYYY-MM-DD, inclusive"}
+            top_k: {type: integer}
+            output_filename: {type: string}
+          required: [week_start, week_end, top_k, output_filename]
+        output_schema:
+          type: object
+          properties:
+            report_file: {type: string}
+            note: {type: string}
+          required: [report_file, note]
+
+        nodes:
+          - id: top_customers
+            type: tool
+            tool_name: query_data_with_sql
+            input:
+              input_files:
+                orders: "orders.csv"
+              sql_query: "SELECT customer_id, COUNT(*) AS orders, ROUND(SUM(quantity * unit_price), 2) AS revenue FROM orders WHERE status = 'completed' AND order_date >= '{{workflow.input.week_start}}' AND order_date <= '{{workflow.input.week_end}}' GROUP BY customer_id ORDER BY revenue DESC, customer_id ASC LIMIT {{workflow.input.top_k}}"
+              output_filename: "{{workflow.input.output_filename}}"
+              output_format: "csv"
+
+          - id: note
+            type: agent
+            agent_name: "WeeklyAnalyst"
+            depends_on: [top_customers]
+            instruction: "In one sentence, name the week's top customer and give its revenue."
+            input:
+              week_start: "{{workflow.input.week_start}}"
+              top_customers_preview: "{{top_customers.output.result_preview}}"
+
+        output_mapping:
+          report_file: "{{workflow.input.output_filename}}"
+          note: "{{note.output.note}}"
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/workflow-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+      agent_card_publishing: { interval_seconds: 10 }
+      agent_discovery: { enabled: true }

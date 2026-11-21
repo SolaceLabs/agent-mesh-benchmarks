@@ -1,0 +1,42 @@
+# SAM arm for the overflow family: agent.yaml's settings with the service-logs
+# API (overflow/mcp_server.py) as a stdio MCP server. Context compaction
+# (auto_summarization) stays at its default: enabled, compaction_percentage 0.25,
+# which SAM applies when the provider rejects a prompt as too long. The window
+# itself (200k) is the provider's, enforced by overflow/window_tap.py for both arms.
+apps:
+  - name: bench_agent
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "BenchAgent"
+      display_name: "Benchmark agent"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: "You are an incident-response assistant. You investigate production incidents using the service logs API."
+      max_llm_calls_per_task: 40
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/agent-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+      tools:
+        - tool_type: builtin
+          tool_name: "execute_python_code"
+          timeout_seconds: 300
+        - tool_type: mcp
+          connection_params:
+            type: stdio
+            command: "${BENCH_MCP_PYTHON}"
+            # By path, not -m: the stdio launcher does not apply a working directory.
+            args: ["${BENCH_ROOT}/overflow/mcp_server.py"]

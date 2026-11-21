@@ -1,0 +1,7 @@
+{
+  "feature_flags": {
+    "beta": true,
+    "dark_mode": false
+  },
+  "owner": "payments"
+}

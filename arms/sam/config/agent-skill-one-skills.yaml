@@ -1,0 +1,43 @@
+# Skill-test arm one-skills: ONE agent (BenchAgent) that loads the two teams' house rules as
+# skills on demand (the design the article recommends). The config only names the skills; which rule text they
+# carry is chosen by SAM_SKILLS_DIR (scripts/run_skilltest.sh copies data/skilltest/skills-unscoped
+# into the stack's own skills directory). one-skills and one-skills-scoped share skill names and so share a
+# config text; one-skills-vague names fo-standards and cx-standards. load_artifact is the builtin that makes
+# the product's file-saving guidance available. No peers: the embedded Orchestrator and Activity Monitor must
+# not be offered as delegation targets.
+apps:
+  - name: bench_agent
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "BenchAgent"
+      display_name: "Benchmark agent"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: "You are an assistant for a retail company's back office."
+      max_llm_calls_per_task: 40
+
+      inter_agent_communication:
+        allow_list: []
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/agent-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+      skills:
+        - name: finance-memos
+        - name: support-replies
+      tools:
+        - tool_type: builtin
+          tool_name: "load_artifact"

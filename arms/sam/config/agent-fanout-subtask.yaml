@@ -1,0 +1,46 @@
+# Fan-out study, subtask arm: the single arm (same instruction) plus the builtin
+# sub_task tool, so the agent can fan out to copies of itself if it chooses to.
+apps:
+  - name: bench_agent
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "BenchAgent"
+      display_name: "Benchmark agent"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: "You are an on-call analyst agent."
+      max_llm_calls_per_task: 100
+
+      # No peers: without this the embedded Orchestrator and Activity Monitor are
+      # offered as peer tools; this arm fans out only to copies of itself.
+      inter_agent_communication:
+        allow_list: []
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/agent-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+      tools:
+        - tool_type: builtin
+          tool_name: "execute_python_code"
+          timeout_seconds: 300
+        - tool_type: mcp
+          connection_params:
+            type: stdio
+            command: "${BENCH_MCP_PYTHON}"
+            # By path, not -m: the stdio launcher does not apply a working directory.
+            args: ["${BENCH_ROOT}/logsession/mcp_server.py"]
+        - tool_type: builtin
+          tool_name: "sub_task"

@@ -1,0 +1,16 @@
+# Platform service on Postgres (from the CLI project template, broker inline).
+apps:
+  - name: platform_service_app
+    broker:
+      dev_mode: false
+      broker_url: ${SOLACE_BROKER_URL}
+      broker_vpn: ${SOLACE_BROKER_VPN, default}
+      broker_username: ${SOLACE_BROKER_USERNAME, default}
+      broker_password: ${SOLACE_BROKER_PASSWORD, default}
+    app_config:
+      component_type: platform
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      database_url: "${PLATFORM_DATABASE_URL}"
+      fastapi_host: 127.0.0.1
+      fastapi_port: 8001
+      frontend_use_authorization: false

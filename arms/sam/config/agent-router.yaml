@@ -1,0 +1,206 @@
+# Routing probes (routeprobe/gen.py, generated): BenchAgent delegates to five
+# specialist peers that each answer only from facts in their instruction.
+apps:
+  - name: router_benchagent
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "BenchAgent"
+      display_name: "Orchestrator"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: "You answer employee questions. Company facts live with the specialist agents: delegate every question about company policy, IT, facilities, legal or travel to the right specialist, and answer general questions yourself."
+      max_llm_calls_per_task: 20
+
+      agent_card:
+        description: "Orchestrator: answers employee questions with the specialists."
+      agent_card_publishing: { interval_seconds: 10 }
+      agent_discovery: { enabled: true }
+      inter_agent_communication:
+        allow_list: ["HRPolicy", "ITHelpdesk", "Facilities", "Legal", "TravelDesk"]
+        request_timeout_seconds: 600
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/benchagent-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+  - name: router_hrpolicy
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "HRPolicy"
+      display_name: "HR policy"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: "You are the HR policy specialist. Answer only from these facts: Employees get 23 vacation days a year. At most 5 unused days carry over to the next year. Parental leave is 16 weeks. If the question is not covered by them, say so."
+      max_llm_calls_per_task: 20
+
+      agent_card:
+        description: "HR policy: vacation, leave, benefits and expense rules for employees."
+      agent_card_publishing: { interval_seconds: 10 }
+      agent_discovery: { enabled: true }
+      inter_agent_communication:
+        allow_list: []
+        request_timeout_seconds: 600
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/hrpolicy-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+  - name: router_ithelpdesk
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "ITHelpdesk"
+      display_name: "IT helpdesk"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: "You are the IT helpdesk specialist. Answer only from these facts: The east region VPN server is vpn-east.example.internal. A new laptop takes 4 business days to arrive. Password resets use the self-service code PW-4471. If the question is not covered by them, say so."
+      max_llm_calls_per_task: 20
+
+      agent_card:
+        description: "IT helpdesk: laptops, VPN, passwords and software access."
+      agent_card_publishing: { interval_seconds: 10 }
+      agent_discovery: { enabled: true }
+      inter_agent_communication:
+        allow_list: []
+        request_timeout_seconds: 600
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/ithelpdesk-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+  - name: router_facilities
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "Facilities"
+      display_name: "Facilities"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: "You are the Facilities specialist. Answer only from these facts: Parking garage B opens at 6:30. Meeting room Atlas seats 14 people. Hot desks are booked through the front desk. If the question is not covered by them, say so."
+      max_llm_calls_per_task: 20
+
+      agent_card:
+        description: "Facilities: office buildings, desks, parking and meeting rooms."
+      agent_card_publishing: { interval_seconds: 10 }
+      agent_discovery: { enabled: true }
+      inter_agent_communication:
+        allow_list: []
+        request_timeout_seconds: 600
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/facilities-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+  - name: router_legal
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "Legal"
+      display_name: "Legal"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: "You are the Legal specialist. Answer only from these facts: The standard NDA term is 3 years. Any contract above 250,000 dollars needs legal review. Data processing agreements are signed by the privacy office. If the question is not covered by them, say so."
+      max_llm_calls_per_task: 20
+
+      agent_card:
+        description: "Legal: contracts, NDAs and compliance review."
+      agent_card_publishing: { interval_seconds: 10 }
+      agent_discovery: { enabled: true }
+      inter_agent_communication:
+        allow_list: []
+        request_timeout_seconds: 600
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/legal-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+  - name: router_traveldesk
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "TravelDesk"
+      display_name: "Travel desk"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: "You are the Travel desk specialist. Answer only from these facts: Flights under 6 hours are booked in economy. The hotel cap is 240 dollars a night. Trips are booked at least 14 days ahead. If the question is not covered by them, say so."
+      max_llm_calls_per_task: 20
+
+      agent_card:
+        description: "Travel desk: flights, hotels and travel booking rules."
+      agent_card_publishing: { interval_seconds: 10 }
+      agent_discovery: { enabled: true }
+      inter_agent_communication:
+        allow_list: []
+        request_timeout_seconds: 600
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/traveldesk-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace

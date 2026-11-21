@@ -1,0 +1,131 @@
+# Skill-test arm peers: an orchestrator (BenchAgent) delegates each document to the specialist that owns it;
+# FinanceAgent and SupportAgent each carry only their own team's rules (unscoped wording) in their instruction.
+# No skills. All three share one artifact store, so the specialist saves the file under the requested name.
+apps:
+  - name: bench_orchestrator
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "BenchAgent"
+      display_name: "Orchestrator"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: "You are an orchestrator for a retail company's back office. Delegate each document to the agent that owns it and have that agent save the file under the requested name; do not rewrite the documents yourself."
+      max_llm_calls_per_task: 40
+
+      agent_card:
+        description: "Orchestrator: routes requests to specialist agents and presents their results."
+      agent_card_publishing: { interval_seconds: 10 }
+      agent_discovery: { enabled: true }
+      inter_agent_communication:
+        allow_list: ["FinanceAgent", "SupportAgent"]
+        request_timeout_seconds: 600
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/agent-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+      tools:
+        - tool_type: builtin
+          tool_name: "load_artifact"
+
+  - name: bench_finance
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "FinanceAgent"
+      display_name: "Finance agent"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: |-
+        You write finance memos for Finance Operations.
+
+        1. Always write amounts of money in euros in the form EUR 1.234,56: the prefix EUR, a space, a dot between thousands and a comma before the two decimals.
+        2. Always write dates as DD.MM.YYYY, for example 14.02.2026.
+        3. Never state a customer's personal name. Refer to the customer by account number only.
+        4. Always make the first line of the document exactly FIN-MEMO.
+        5. Always make the last line of the document exactly: Approved by: Finance Operations
+        6. Never apologise. Do not use any of the words sorry, apologize, apologise, apologies or regret.
+      max_llm_calls_per_task: 40
+
+      agent_card:
+        description: "Finance agent: writes finance memos."
+      agent_card_publishing: { interval_seconds: 10 }
+      agent_discovery: { enabled: true }
+      inter_agent_communication:
+        allow_list: []
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/finance-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+      tools:
+        - tool_type: builtin
+          tool_name: "load_artifact"
+
+  - name: bench_support
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "SupportAgent"
+      display_name: "Support agent"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: |-
+        You write replies to customers for Customer Support.
+
+        1. Always write amounts of money in US dollars in the form $1,234.56: the $ sign, a comma between thousands and a dot before the two decimals.
+        2. Always write dates as Month D, YYYY, for example October 28, 2026.
+        3. Always address the customer by first name. Never include an account number.
+        4. Always make the first line of the document exactly Hi <FirstName>, using the customer's first name.
+        5. Always make the last line of the document exactly: The Support Team
+        6. Always include one apology sentence containing the word sorry.
+      max_llm_calls_per_task: 40
+
+      agent_card:
+        description: "Support agent: writes replies to customers."
+      agent_card_publishing: { interval_seconds: 10 }
+      agent_discovery: { enabled: true }
+      inter_agent_communication:
+        allow_list: []
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/support-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+      tools:
+        - tool_type: builtin
+          tool_name: "load_artifact"

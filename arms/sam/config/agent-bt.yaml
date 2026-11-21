@@ -1,0 +1,37 @@
+# SAM arm agent: stock defaults, the same one-line system prompt as the Deep
+# Agents arm, the matched model-call budget, and Python via the STR sandbox so
+# both arms can run code. Nothing else is tuned: auto-injected artifact and data
+# tools, embed / template / artifact-content instructions and caching all stay at
+# their defaults, because they are what the study measures.
+apps:
+  - name: bench_agent
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "BenchAgent"
+      display_name: "Benchmark agent"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+        num_retries: 8
+
+      instruction: "You are a data analyst agent."
+      max_llm_calls_per_task: 40
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/agent-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+      tools:
+        - tool_type: builtin
+          tool_name: "execute_python_code"
+          timeout_seconds: 300

@@ -1,0 +1,52 @@
+# Skill-test arm one-prompt: ONE agent (BenchAgent), no skills; both teams' house rules (unscoped wording, the
+# same sentences as the unscoped skills) sit in its instruction under one heading per team.
+apps:
+  - name: bench_agent
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "BenchAgent"
+      display_name: "Benchmark agent"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: |-
+        You are an assistant for a retail company's back office.
+
+        ## Finance Operations house rules
+        1. Always write amounts of money in euros in the form EUR 1.234,56: the prefix EUR, a space, a dot between thousands and a comma before the two decimals.
+        2. Always write dates as DD.MM.YYYY, for example 14.02.2026.
+        3. Never state a customer's personal name. Refer to the customer by account number only.
+        4. Always make the first line of the document exactly FIN-MEMO.
+        5. Always make the last line of the document exactly: Approved by: Finance Operations
+        6. Never apologise. Do not use any of the words sorry, apologize, apologise, apologies or regret.
+
+        ## Customer Support house rules
+        1. Always write amounts of money in US dollars in the form $1,234.56: the $ sign, a comma between thousands and a dot before the two decimals.
+        2. Always write dates as Month D, YYYY, for example October 28, 2026.
+        3. Always address the customer by first name. Never include an account number.
+        4. Always make the first line of the document exactly Hi <FirstName>, using the customer's first name.
+        5. Always make the last line of the document exactly: The Support Team
+        6. Always include one apology sentence containing the word sorry.
+      max_llm_calls_per_task: 40
+
+      inter_agent_communication:
+        allow_list: []
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/agent-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+      tools:
+        - tool_type: builtin
+          tool_name: "load_artifact"

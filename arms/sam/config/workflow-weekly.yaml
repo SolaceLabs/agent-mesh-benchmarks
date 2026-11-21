@@ -1,0 +1,62 @@
+# Workflow arm for the recurring weekly report: the request an operator has
+# turned into a workflow. One SQL tool node computes the week's table from the
+# attached orders.csv and saves it under the requested name; no node calls a
+# model. Invoked as "WeeklyReport" with structured input (week_start, week_end,
+# top_k, output_filename), one call per week, all in one session.
+apps:
+  - name: weekly_report_workflow
+    broker:
+      dev_mode: true
+    app_config:
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      name: "WeeklyReport"
+      display_name: "Weekly top-customers report"
+      max_workflow_execution_time_seconds: 300
+      default_node_timeout_seconds: 120
+
+      tools:
+        - tool_type: builtin
+          tool_name: "query_data_with_sql"
+
+      workflow:
+        version: "1.0.0"
+        description: "Top customers by completed-order revenue for one week, saved as a CSV file."
+        input_schema:
+          type: object
+          properties:
+            week_start: {type: string, description: "First day, YYYY-MM-DD"}
+            week_end: {type: string, description: "Last day, YYYY-MM-DD, inclusive"}
+            top_k: {type: integer}
+            output_filename: {type: string}
+          required: [week_start, week_end, top_k, output_filename]
+        output_schema:
+          type: object
+          properties:
+            report_file: {type: string}
+          required: [report_file]
+
+        nodes:
+          - id: top_customers
+            type: tool
+            tool_name: query_data_with_sql
+            input:
+              input_files:
+                orders: "orders.csv"
+              sql_query: "SELECT customer_id, COUNT(*) AS orders, ROUND(SUM(quantity * unit_price), 2) AS revenue FROM orders WHERE status = 'completed' AND order_date >= '{{workflow.input.week_start}}' AND order_date <= '{{workflow.input.week_end}}' GROUP BY customer_id ORDER BY revenue DESC, customer_id ASC LIMIT {{workflow.input.top_k}}"
+              output_filename: "{{workflow.input.output_filename}}"
+              output_format: "csv"
+
+        output_mapping:
+          report_file: "{{workflow.input.output_filename}}"
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/workflow-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+      agent_card_publishing: { interval_seconds: 10 }
+      agent_discovery: { enabled: true }

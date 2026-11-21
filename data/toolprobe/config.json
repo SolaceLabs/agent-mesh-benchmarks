@@ -1,0 +1,18 @@
+{
+  "service": "billing",
+  "server": {
+    "host": "localhost",
+    "port": 8080,
+    "debug": true,
+    "limits": {
+      "max_body_kb": 256,
+      "allowed_origins": [
+        "https://old.example"
+      ]
+    }
+  },
+  "db": {
+    "name": "billing_prod",
+    "pool": 10
+  }
+}

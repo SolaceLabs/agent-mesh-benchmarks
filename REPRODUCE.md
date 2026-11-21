@@ -1,0 +1,69 @@
+# Independent reproduction checklist
+
+For a reviewer re-running the benchmarks from scratch, with nothing but this repository, a Solace
+Product Portal login and API keys. Work on a machine that did not run the original benchmarks, and
+record every deviation.
+
+## Before you start
+
+- [ ] Docker is running and reports the architecture you will download for (`docker info --format '{{.Architecture}}'`).
+- [ ] At least 40 GB of free disk (the STR image is about 8 GB once loaded).
+- [ ] Docker runs without Kubernetes (no k3s in Colima, Kubernetes off in Docker Desktop). Kubernetes'
+      image garbage collection deletes images no running container uses, and the benchmark image sits
+      unused between stacks; a deleted image shows as `timed out waiting for .../api/v1/version` and
+      `Unable to find image 'agent-mesh-bench-sam:...'` in `sam-*.log`. On Colima, a profile without
+      Kubernetes works: `colima start bench --cpu 12 --memory 16`, then `DOCKER_CONTEXT=colima-bench`.
+- [ ] Python 3.12 and `uv` are installed; `uv sync` succeeds.
+- [ ] An Anthropic API key with enough rate limit for three parallel lanes, in a file
+      `ANTHROPIC_API_KEY=...`, and an OpenRouter key in a file `OPENROUTER_API_KEY=...`.
+- [ ] From the portal release: the Linux CLI archive (`CLI/`) and the STR image archive
+      (`Images/<arch>/`); for the runtime study also the Agent Mesh image archive.
+      Check each against `file_checksum` in the release's `solace-agent-mesh-<version>-bom.yaml`.
+
+## Setup
+
+- [ ] `bash scripts/portal_setup.sh --cli ... --str-image ...` ends with `wrote .portal.env`.
+- [ ] `.venv/bin/python dabstep/fetch.py && .venv/bin/python dabstep/sample.py && .venv/bin/python deliverables/gen.py`.
+- [ ] For ticket routing, download `Bitext_Sample_Customer_Support_Training_Dataset_27K_responses-v11.csv` from the
+      [Bitext customer-support dataset](https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset)
+      (CDLA-Sharing-1.0), then `.venv/bin/python -m triage.gen <path to the csv>` writes `data/triage/tasks.jsonl`.
+- [ ] `.venv/bin/python -m pytest -q tests` passes (graders, pricing, proxy parsing).
+
+## Smoke run (about $2)
+
+```bash
+ANTHROPIC_ENV=... . scripts/release_env.sh
+export BENCH_CLIENT_SURFACE=ui
+OUT_NAME=smoke DATASETS=deliverables ARMS="sam-2588 da-stock" bash scripts/run_arms.sh pilot claude-sonnet-5-5 1
+```
+
+`BENCH_CLIENT_SURFACE=ui` makes the client declare a web UI, as the Agent Mesh web UI does and as
+`scripts/reproduce_cost.sh` sets for every run. Agent Mesh offers its model table rendering only to
+a client that declares a UI; without it the client counts as an API caller, the model types each
+table as Deep Agents' does, and the table results do not reproduce.
+
+- [ ] Both arms finish all 10 tasks; `results/smoke/claude-sonnet-5-5/sam-sam-2588.log` has no
+      `toolset tools not registered` line.
+- [ ] `.venv/bin/python -m analysis.tap_check results/smoke/claude-sonnet-5-5/<arm>.jsonl results/smoke/claude-sonnet-5-5/tap-<arm>.jsonl`
+      prints `ACCOUNTING GATE: PASS` for both arms.
+- [ ] Every request in the tap logs has `"autoCacheEmulated": false` and goes to `https://api.anthropic.com`.
+
+## Full cost run (about $250, several hours)
+
+- [ ] `ANTHROPIC_ENV=... OPENROUTER_ENV=... bash scripts/reproduce_cost.sh` finishes all three lanes
+      (`results/repro-lane-*.log` end without a traceback).
+- [ ] The accounting gate passes for every arm of every family.
+- [ ] `.venv/bin/python -m analysis.repro_compare --published <published results>` produced; note each
+      row whose ratio differs from the published one by more than its run-to-run spread.
+
+## Runtime run (about $3 of AWS or one 16-core Linux host, about 5 hours)
+
+- [ ] `overhead/prod/sam-image/extract_sam.sh <app image archive>` writes `sam.sha` naming the release.
+- [ ] `overhead/prod/aws/run_all.sh` finishes all five frameworks; no row has `hostLoad1m` above 20
+      or a non-zero `sessionErrors`.
+- [ ] `overhead/prod/aws/teardown.sh` reports the instance terminated, the security group and key pair deleted.
+
+## Report
+
+Send the `repro_compare` table, the runtime table from `analysis.overhead_curve`, the deviations you
+recorded, and anything you could not run from this repository alone.

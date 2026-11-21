@@ -1,0 +1,96 @@
+# Multi-agent SAM arm: an orchestrator (BenchAgent, the agent the harness talks
+# to) that delegates data work to a DataAgent peer. Same two instructions as the
+# da-delegate arm (arms/da/agent.py ORCHESTRATOR_PROMPT, SYSTEM_PROMPT and
+# DATA_ANALYST_DESCRIPTION). The DataAgent has the lean configuration's data
+# tools; the orchestrator gets only the artifact read tools, so it can see what
+# was uploaded and what came back but cannot compute on it.
+apps:
+  - name: bench_orchestrator
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "BenchAgent"
+      display_name: "Orchestrator"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: "You are an orchestrator. You do not analyze data yourself: delegate any data work to the data analyst, then present its result to the user."
+      max_llm_calls_per_task: 40
+      enable_examples: false
+
+      agent_card:
+        description: "Orchestrator: routes requests to specialist agents and presents their results."
+      agent_card_publishing: { interval_seconds: 10 }
+      agent_discovery: { enabled: true }
+      inter_agent_communication:
+        allow_list: ["DataAgent"]
+        request_timeout_seconds: 1800
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/agent-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+      tools:
+        - tool_type: builtin
+          tool_name: "list_artifacts"
+        - tool_type: builtin
+          tool_name: "load_artifact"
+
+  - name: bench_data_agent
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "DataAgent"
+      display_name: "Data analyst"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: "You are a data analyst agent."
+      max_llm_calls_per_task: 40
+      enable_examples: false
+
+      agent_card:
+        description: "Data analyst: queries CSV and JSON files with SQL, JMESPath and Python, and builds the tables and reports the user asks for."
+      agent_card_publishing: { interval_seconds: 10 }
+      agent_discovery: { enabled: true }
+      inter_agent_communication:
+        allow_list: []
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/data-agent-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+      tools:
+        - tool_type: builtin
+          tool_name: "execute_python_code"
+          timeout_seconds: 300
+        - tool_type: builtin
+          tool_name: "list_artifacts"
+        - tool_type: builtin
+          tool_name: "load_artifact"
+        - tool_type: builtin
+          tool_name: "artifact_grep"
+        - tool_type: builtin
+          tool_name: "query_data_with_sql"
+        - tool_type: builtin
+          tool_name: "transform_data_with_jmespath"

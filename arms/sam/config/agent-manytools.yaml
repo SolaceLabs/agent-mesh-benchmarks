@@ -1,0 +1,74 @@
+# SAM arm for the many-tools family (sam-all): agent.yaml's settings with the
+# family's instruction and all 80 tools registered directly, one stdio MCP server
+# per domain (manytools/mcp_server.py). The Deep Agents arm binds the same specs.
+apps:
+  - name: bench_agent
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "BenchAgent"
+      display_name: "Benchmark agent"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: "You are an operations assistant for Acme Corp. Use the company system tools to look up records and carry out requests, then answer with the specific values asked for."
+      max_llm_calls_per_task: 40
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/agent-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+      tools:
+        - tool_type: builtin
+          tool_name: "execute_python_code"
+          timeout_seconds: 300
+        - tool_type: mcp
+          connection_params:
+            type: stdio
+            command: "${BENCH_MCP_PYTHON}"
+            args: ["${BENCH_ROOT}/manytools/mcp_server.py", "crm"]
+        - tool_type: mcp
+          connection_params:
+            type: stdio
+            command: "${BENCH_MCP_PYTHON}"
+            args: ["${BENCH_ROOT}/manytools/mcp_server.py", "billing"]
+        - tool_type: mcp
+          connection_params:
+            type: stdio
+            command: "${BENCH_MCP_PYTHON}"
+            args: ["${BENCH_ROOT}/manytools/mcp_server.py", "inventory"]
+        - tool_type: mcp
+          connection_params:
+            type: stdio
+            command: "${BENCH_MCP_PYTHON}"
+            args: ["${BENCH_ROOT}/manytools/mcp_server.py", "shipping"]
+        - tool_type: mcp
+          connection_params:
+            type: stdio
+            command: "${BENCH_MCP_PYTHON}"
+            args: ["${BENCH_ROOT}/manytools/mcp_server.py", "hr"]
+        - tool_type: mcp
+          connection_params:
+            type: stdio
+            command: "${BENCH_MCP_PYTHON}"
+            args: ["${BENCH_ROOT}/manytools/mcp_server.py", "calendar"]
+        - tool_type: mcp
+          connection_params:
+            type: stdio
+            command: "${BENCH_MCP_PYTHON}"
+            args: ["${BENCH_ROOT}/manytools/mcp_server.py", "tickets"]
+        - tool_type: mcp
+          connection_params:
+            type: stdio
+            command: "${BENCH_MCP_PYTHON}"
+            args: ["${BENCH_ROOT}/manytools/mcp_server.py", "analytics"]

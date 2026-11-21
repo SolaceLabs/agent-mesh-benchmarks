@@ -1,0 +1,121 @@
+[
+ {
+  "family": "tables",
+  "model": "claude-sonnet-5-5",
+  "dataset": "deliverables",
+  "sam": "results/repro-tables/claude-sonnet-5-5/sam-2588.jsonl",
+  "arms": [
+   "results/repro-tables/claude-sonnet-5-5/da-stock.jsonl",
+   "original/results/fw1110-tables/claude-sonnet-5-5/adk-stock.jsonl",
+   "original/results/fw1110-tables/claude-sonnet-5-5/adk-tuned.jsonl",
+   "original/results/fw1110-tables/claude-sonnet-5-5/adk-matched.jsonl",
+   "original/results/fw1110-tables/claude-sonnet-5-5/maf-stock.jsonl",
+   "original/results/fw1110-tables/claude-sonnet-5-5/maf-tuned.jsonl",
+   "original/results/fw1110-tables/claude-sonnet-5-5/maf-matched.jsonl"
+  ]
+ },
+ {
+  "family": "dabstep-100",
+  "model": "claude-sonnet-5-5",
+  "dataset": "dabstep",
+  "sam": "results/repro-dabstep/claude-sonnet-5-5/sam-2588.jsonl",
+  "arms": [
+   "results/repro-dabstep/claude-sonnet-5-5/da-stock.jsonl",
+   "original/results/fw1110-dabstep/claude-sonnet-5-5/adk-stock.jsonl",
+   "original/results/fw1110-dabstep/claude-sonnet-5-5/adk-tuned.jsonl",
+   "original/results/fw1110-dabstep/claude-sonnet-5-5/maf-stock.jsonl",
+   "original/results/fw1110-dabstep/claude-sonnet-5-5/maf-tuned.jsonl"
+  ]
+ },
+ {
+  "family": "dabstep-pilot",
+  "model": "claude-haiku-5-5",
+  "dataset": "dabstep",
+  "sam": "results/repro-dabstep-pilot/claude-haiku-5-5/sam-2588.jsonl",
+  "arms": [
+   "results/repro-dabstep-pilot/claude-haiku-5-5/da-stock.jsonl",
+   "original/results/fw1110-dabstep-pilot/claude-haiku-5-5/adk-stock.jsonl",
+   "original/results/fw1110-dabstep-pilot/claude-haiku-5-5/adk-tuned.jsonl",
+   "original/results/fw1110-dabstep-pilot/claude-haiku-5-5/maf-stock.jsonl",
+   "original/results/fw1110-dabstep-pilot/claude-haiku-5-5/maf-tuned.jsonl"
+  ]
+ },
+ {
+  "family": "long-40",
+  "model": "claude-sonnet-5-5",
+  "dataset": "longsession",
+  "sam": "results/repro-longsession/claude-sonnet-5-5/sam-all.jsonl",
+  "arms": [
+   "results/repro-longsession/claude-sonnet-5-5/da-stock-all.jsonl",
+   "original/results/fw1110-longsession/claude-sonnet-5-5/adk-stock-all.jsonl",
+   "original/results/fw1110-longsession/claude-sonnet-5-5/adk-tuned-all.jsonl",
+   "original/results/fw1110-longsession/claude-sonnet-5-5/maf-stock-all.jsonl",
+   "original/results/fw1110-longsession/claude-sonnet-5-5/maf-tuned-all.jsonl"
+  ]
+ },
+ {
+  "family": "long-40",
+  "model": "claude-haiku-5-5",
+  "dataset": "longsession",
+  "sam": "results/repro-longsession/claude-haiku-5-5/sam-all.jsonl",
+  "arms": [
+   "results/repro-longsession/claude-haiku-5-5/da-stock-all.jsonl",
+   "original/results/fw1110-longsession/claude-haiku-5-5/adk-stock-all.jsonl",
+   "original/results/fw1110-longsession/claude-haiku-5-5/adk-tuned-all.jsonl",
+   "original/results/fw1110-longsession/claude-haiku-5-5/maf-stock-all.jsonl",
+   "original/results/fw1110-longsession/claude-haiku-5-5/maf-tuned-all.jsonl"
+  ]
+ },
+ {
+  "family": "logs-18",
+  "model": "claude-sonnet-5-5",
+  "dataset": "logsession",
+  "sam": "results/repro-logsession/claude-sonnet-5-5/sam-log-all.jsonl",
+  "arms": [
+   "results/repro-logsession/claude-sonnet-5-5/da-stock-all.jsonl",
+   "original/results/fw1110-logsession/claude-sonnet-5-5/adk-stock-all.jsonl",
+   "original/results/fw1110-logsession/claude-sonnet-5-5/adk-tuned-all.jsonl",
+   "original/results/fw1110-logsession/claude-sonnet-5-5/maf-stock-all.jsonl",
+   "original/results/fw1110-logsession/claude-sonnet-5-5/maf-tuned-all.jsonl"
+  ]
+ },
+ {
+  "family": "logs-18",
+  "model": "claude-haiku-5-5",
+  "dataset": "logsession",
+  "sam": "results/repro-logsession/claude-haiku-5-5/sam-log-all.jsonl",
+  "arms": [
+   "results/repro-logsession/claude-haiku-5-5/da-stock-all.jsonl",
+   "original/results/fw1110-logsession/claude-haiku-5-5/adk-stock-all.jsonl",
+   "original/results/fw1110-logsession/claude-haiku-5-5/adk-tuned-all.jsonl",
+   "original/results/fw1110-logsession/claude-haiku-5-5/maf-stock-all.jsonl",
+   "original/results/fw1110-logsession/claude-haiku-5-5/maf-tuned-all.jsonl"
+  ]
+ },
+ {
+  "family": "uploads-15",
+  "model": "claude-sonnet-5-5",
+  "dataset": "uploadsession",
+  "sam": "results/rerunB-uploads/claude-sonnet-5-5/sam-all.jsonl",
+  "arms": [
+   "results/rerunB-uploads/claude-sonnet-5-5/da-stock-all.jsonl",
+   "original/results/fw1110-uploadsession/claude-sonnet-5-5/adk-stock-all.jsonl",
+   "original/results/fw1110-uploadsession/claude-sonnet-5-5/adk-tuned-all.jsonl",
+   "original/results/fw1110-uploadsession/claude-sonnet-5-5/maf-stock-all.jsonl",
+   "original/results/fw1110-uploadsession/claude-sonnet-5-5/maf-tuned-all.jsonl"
+  ]
+ },
+ {
+  "family": "uploads-15",
+  "model": "claude-haiku-5-5",
+  "dataset": "uploadsession",
+  "sam": "results/rerunB-uploads/claude-haiku-5-5/sam-all.jsonl",
+  "arms": [
+   "results/rerunB-uploads/claude-haiku-5-5/da-stock-all.jsonl",
+   "original/results/fw1110-uploadsession/claude-haiku-5-5/adk-stock-all.jsonl",
+   "original/results/fw1110-uploadsession/claude-haiku-5-5/adk-tuned-all.jsonl",
+   "original/results/fw1110-uploadsession/claude-haiku-5-5/maf-stock-all.jsonl",
+   "original/results/fw1110-uploadsession/claude-haiku-5-5/maf-tuned-all.jsonl"
+  ]
+ }
+]
