@@ -1,0 +1,76 @@
+# Decision-node arm for ticket triage: one decision node asks a decision model
+# (TypeSafe Jev through OpenRouter) which category a ticket belongs to, with the
+# same category descriptions the agent arms get in their prompt (triage/gen.py).
+# No LLM runs. Invoked as "TicketTriage" once per ticket with {ticket}.
+# OPENROUTER_API_KEY is read only here, for the decision model.
+apps:
+  - name: ticket_triage_workflow
+    broker:
+      dev_mode: true
+    app_config:
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      name: "TicketTriage"
+      display_name: "Ticket triage"
+      max_workflow_execution_time_seconds: 120
+      default_node_timeout_seconds: 60
+
+      workflow:
+        version: "1.0.0"
+        description: "Routes one customer-support ticket to its category with a decision model."
+        decision:
+          provider: typesafe
+          api_base: https://openrouter.ai/api
+          api_key: ${OPENROUTER_API_KEY}
+          model: typesafe/jev-1.13
+          timeout_seconds: 20
+        input_schema:
+          type: object
+          properties:
+            ticket: {type: string}
+          required: [ticket]
+        output_schema:
+          type: object
+          properties:
+            category: {type: string}
+          required: [category]
+
+        nodes:
+          - id: classify
+            type: decision
+            input:
+              ticket: "{{workflow.input.ticket}}"
+            questions:
+              category:
+                type: choice
+                instructions: Which category does this customer support ticket belong to?
+                criteria:
+                  ACCOUNT: Creating, deleting, editing or switching an account, registration problems, or recovering a password
+                  CANCEL: The fee or penalty for cancelling
+                  CONTACT: Reaching customer service or a human agent
+                  DELIVERY: Delivery options and how long delivery takes
+                  FEEDBACK: A complaint or a review
+                  INVOICE: Checking or getting an invoice
+                  ORDER: Placing, changing, cancelling or tracking an order
+                  PAYMENT: Payment methods or a problem with a payment
+                  REFUND: Refund policy, getting a refund or tracking one
+                  SHIPPING: Setting up or changing a shipping address
+                  SUBSCRIPTION: Subscribing to or leaving the newsletter
+
+        output_mapping:
+          category: "{{classify.output.answers.category.choice}}"
+          confidence: "{{classify.output.answers.category.confidence}}"
+          decision_input_tokens: "{{classify.output.usage.input_tokens}}"
+          decision_output_tokens: "{{classify.output.usage.output_tokens}}"
+          decision_ms: "{{classify.output.duration_ms}}"
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/workflow-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+      agent_card_publishing: { interval_seconds: 10 }
+      agent_discovery: { enabled: true }

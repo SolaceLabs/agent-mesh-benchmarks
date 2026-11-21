@@ -1,0 +1,160 @@
+- id: 1
+  service: billing
+  level: error
+  message: event 1 from billing
+- id: 2
+  service: billing
+  level: info
+  message: event 2 from billing
+- id: 3
+  service: search
+  level: info
+  message: event 3 from search
+- id: 4
+  service: search
+  level: info
+  message: event 4 from search
+- id: 5
+  service: search
+  level: error
+  message: event 5 from search
+- id: 6
+  service: auth
+  level: info
+  message: event 6 from auth
+- id: 7
+  service: auth
+  level: info
+  message: event 7 from auth
+- id: 8
+  service: search
+  level: warning
+  message: event 8 from search
+- id: 9
+  service: search
+  level: error
+  message: event 9 from search
+- id: 10
+  service: billing
+  level: warning
+  message: event 10 from billing
+- id: 11
+  service: search
+  level: warning
+  message: event 11 from search
+- id: 12
+  service: search
+  level: info
+  message: event 12 from search
+- id: 13
+  service: search
+  level: info
+  message: event 13 from search
+- id: 14
+  service: auth
+  level: info
+  message: event 14 from auth
+- id: 15
+  service: auth
+  level: warning
+  message: event 15 from auth
+- id: 16
+  service: billing
+  level: info
+  message: event 16 from billing
+- id: 17
+  service: search
+  level: error
+  message: event 17 from search
+- id: 18
+  service: search
+  level: info
+  message: event 18 from search
+- id: 19
+  service: billing
+  level: info
+  message: event 19 from billing
+- id: 20
+  service: search
+  level: info
+  message: event 20 from search
+- id: 21
+  service: search
+  level: info
+  message: event 21 from search
+- id: 22
+  service: search
+  level: error
+  message: event 22 from search
+- id: 23
+  service: auth
+  level: error
+  message: event 23 from auth
+- id: 24
+  service: billing
+  level: error
+  message: event 24 from billing
+- id: 25
+  service: search
+  level: info
+  message: event 25 from search
+- id: 26
+  service: auth
+  level: warning
+  message: event 26 from auth
+- id: 27
+  service: auth
+  level: info
+  message: event 27 from auth
+- id: 28
+  service: billing
+  level: info
+  message: event 28 from billing
+- id: 29
+  service: auth
+  level: error
+  message: event 29 from auth
+- id: 30
+  service: auth
+  level: info
+  message: event 30 from auth
+- id: 31
+  service: auth
+  level: info
+  message: event 31 from auth
+- id: 32
+  service: search
+  level: info
+  message: event 32 from search
+- id: 33
+  service: auth
+  level: warning
+  message: event 33 from auth
+- id: 34
+  service: auth
+  level: error
+  message: event 34 from auth
+- id: 35
+  service: billing
+  level: info
+  message: event 35 from billing
+- id: 36
+  service: billing
+  level: info
+  message: event 36 from billing
+- id: 37
+  service: billing
+  level: error
+  message: event 37 from billing
+- id: 38
+  service: auth
+  level: info
+  message: event 38 from auth
+- id: 39
+  service: search
+  level: info
+  message: event 39 from search
+- id: 40
+  service: auth
+  level: info
+  message: event 40 from auth

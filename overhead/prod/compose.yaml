@@ -1,0 +1,162 @@
+# Production-style overhead test: each framework's app tier in one container with the same CPU and
+# memory caps, each with its own Postgres; Agent Mesh on a real Solace broker. The mock model and
+# the load driver have their own containers so host port forwarding never sits in the path.
+#   docker compose -f overhead/prod/compose.yaml -p ovh up -d --build
+name: ovh
+
+x-app-limits: &app-limits
+  cpus: "${APP_CPUS:-4}"
+  mem_limit: 8g
+  # Docker's default soft limit is 1024 open files per process; Kubernetes runtimes usually give
+  # far more. Go raises its own limit, the Python frameworks do not, and Strands' per-conversation
+  # S3 clients exhaust 1024 at 400+ users. The same limit for every app.
+  ulimits:
+    nofile: {soft: 65536, hard: 1048576}
+
+services:
+  solace:
+    # The November 2026 AWS runs pulled :latest, which was 10.26.0.9219 (same digest); pinned so re-runs match.
+    image: docker.io/solace/solace-pubsub-standard:10.26.0.9219
+    hostname: solace
+    shm_size: 1g
+    ulimits:
+      core: -1
+      nofile: {soft: 2448, hard: 1048576}
+    environment:
+      username_admin_globalaccesslevel: admin
+      username_admin_password: admin
+      system_scaling_maxconnectioncount: 1000
+    cpus: "3"
+    ports: ["18080:8080"]
+
+  pg-sam:
+    image: postgres:16@sha256:3950ad7c3148ca2175ef1b6c36c9efbf78957ae8fbe8b3a5d7c35af50500382f
+    environment: {POSTGRES_USER: sam, POSTGRES_PASSWORD: sam, POSTGRES_DB: platform}
+    command: ["postgres", "-c", "max_connections=400"]
+    volumes: ["./pg-sam-init.sql:/docker-entrypoint-initdb.d/init.sql:ro"]
+    cpus: "4"
+
+  pg-da:
+    image: postgres:16@sha256:3950ad7c3148ca2175ef1b6c36c9efbf78957ae8fbe8b3a5d7c35af50500382f
+    environment: {POSTGRES_USER: da, POSTGRES_PASSWORD: da, POSTGRES_DB: da}
+    command: ["postgres", "-c", "max_connections=400"]
+    cpus: "4"
+
+  mock:
+    image: python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+    working_dir: /bench
+    volumes: ["../..:/bench:ro", "./out:/out"]
+    environment: {TTFT_MS: "300", TEXT_CHUNKS: "20", CHUNK_MS: "10", PIP_ROOT_USER_ACTION: ignore}
+    command: ["sh", "-c", "pip install -q aiohttp==3.14.5 && exec python -m overhead.mock_anthropic --host 0.0.0.0 --port 9100 --workers 4 --log /out/mock.jsonl"]
+    cpus: "4"
+
+  sam:
+    build: {context: ./sam-image, dockerfile: Dockerfile}
+    <<: *app-limits
+    environment:
+      SOLACE_DEV_MODE: "false"
+      SOLACE_BROKER_URL: tcp://solace:55555
+      SOLACE_BROKER_VPN: default
+      SOLACE_BROKER_USERNAME: default
+      SOLACE_BROKER_PASSWORD: default
+      PLATFORM_DATABASE_URL: postgresql://sam:sam@pg-sam:5432/platform?sslmode=disable
+      WEB_UI_GATEWAY_DATABASE_URL: postgresql://sam:sam@pg-sam:5432/gateway?sslmode=disable
+      DATABASE_URL: postgresql://sam:sam@pg-sam:5432/agent?sslmode=disable
+      ANTHROPIC_API_KEY: mock
+      BENCH_MODEL: claude-sonnet-5-5
+      BENCH_ANTHROPIC_BASE_URL: http://mock:9100
+      BENCH_GATEWAY_LLM_BASE_URL: http://mock:9100
+      BENCH_STATE_DIR: /state
+      BENCH_SAM_PORT: "8800"
+      SAM_DATA_DIR: /state/data
+      LLM_SERVICE_ENDPOINT: http://mock:9100
+      LLM_SERVICE_API_KEY: mock
+      LLM_SERVICE_GENERAL_MODEL_NAME: claude-sonnet-5-5
+      LLM_SERVICE_PLANNING_MODEL_NAME: claude-sonnet-5-5
+      TASK_LOGGING: "${TASK_LOGGING:-true}"
+      EVENT_WORKERS: "${EVENT_WORKERS:-0}"
+      SAM_PPROF_ADDR: "0.0.0.0:6060"
+      SAM_PPROF_BLOCK_RATE: "${SAM_PPROF_BLOCK_RATE:-}"
+      SAM_PPROF_MUTEX_FRACTION: "${SAM_PPROF_MUTEX_FRACTION:-}"
+    depends_on: [solace, pg-sam, mock]
+    restart: on-failure
+
+  da:
+    build: {context: ., dockerfile: Dockerfile.da}
+    <<: *app-limits
+    environment:
+      DATABASE_URL: postgresql://da:da@pg-da:5432/da
+      MOCK_URL: http://mock:9100
+      BENCH_MODEL: claude-sonnet-5-5
+      WORKERS: "${APP_CPUS:-4}"
+    depends_on: [pg-da, mock]
+
+  # Google ADK: its own API server (get_fast_api_app) with the PostgreSQL session service.
+  pg-adk:
+    image: postgres:16@sha256:3950ad7c3148ca2175ef1b6c36c9efbf78957ae8fbe8b3a5d7c35af50500382f
+    environment: {POSTGRES_USER: adk, POSTGRES_PASSWORD: adk, POSTGRES_DB: adk}
+    command: ["postgres", "-c", "max_connections=400"]
+    cpus: "4"
+
+  adk:
+    build: {context: ../.., dockerfile: overhead/prod/Dockerfile.adk}
+    <<: *app-limits
+    environment:
+      DATABASE_URL: postgresql+asyncpg://adk:adk@pg-adk:5432/adk
+      ANTHROPIC_BASE_URL: http://mock:9100
+      ANTHROPIC_API_KEY: mock
+      BENCH_MODEL: claude-sonnet-5-5
+      WORKERS: "${APP_CPUS:-4}"
+    depends_on: [pg-adk, mock]
+
+  # Microsoft Agent Framework: FastAPI on its hosting packages, history in Redis (its only durable store).
+  redis-maf:
+    image: redis:7@sha256:2e3eb11462c4e3759e6972678dd051d150ff54b1e60714b3c33b701260172a90
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    cpus: "4"
+
+  maf:
+    build: {context: ../.., dockerfile: overhead/prod/Dockerfile.maf}
+    <<: *app-limits
+    environment:
+      REDIS_URL: redis://redis-maf:6379
+      MOCK_URL: http://mock:9100
+      BENCH_MODEL: claude-sonnet-5-5
+      WORKERS: "${APP_CPUS:-4}"
+    depends_on: [redis-maf, mock]
+
+  # AWS Strands Agents: FastAPI, history in S3 through its S3SessionManager, on a local
+  # S3-compatible server (SeaweedFS; MinIO no longer publishes images).
+  s3-strands:
+    image: chrislusf/seaweedfs:4.53@sha256:ccad23e18639c8b98cee17e7100b95830a06077b56d8e5b006d6dcf8ec5e94a0
+    command: ["server", "-s3", "-dir=/data", "-ip.bind=0.0.0.0", "-master.volumeSizeLimitMB=1024", "-master.telemetry=false"]
+    tmpfs: [/data]
+    cpus: "4"
+
+  strands:
+    build: {context: ../.., dockerfile: overhead/prod/Dockerfile.strands}
+    <<: *app-limits
+    environment:
+      S3_ENDPOINT: http://s3-strands:8333
+      AWS_ACCESS_KEY_ID: bench
+      AWS_SECRET_ACCESS_KEY: bench
+      AWS_REGION: us-east-1
+      MOCK_URL: http://mock:9100
+      BENCH_MODEL: claude-sonnet-5-5
+      WORKERS: "${APP_CPUS:-4}"
+    depends_on: [s3-strands, mock]
+
+  driver:
+    image: python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+    working_dir: /bench
+    volumes: ["../..:/bench:ro", "./out:/out"]
+    environment: {PIP_ROOT_USER_ACTION: ignore}
+    command: ["sh", "-c", "pip install -q httpx==0.28.1 && sleep infinity"]
+    cpus: "3"
+
+  cgmon:
+    image: python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+    working_dir: /bench
+    volumes: ["../..:/bench:ro", "./out:/out", "/sys/fs/cgroup:/hostcg:ro"]
+    command: ["python", "-m", "overhead.prod.cgmon"]
+    cpus: "0.5"

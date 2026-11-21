@@ -1,0 +1,17 @@
+# Agent Mesh for the cost study, built only from Solace Product Portal downloads: the release's STR
+# image (Images/<arch>/), which carries the Secure Tool Runtime's tools including the Python sandbox
+# behind execute_python_code, plus the `sam` binary from the release's Linux CLI archive (CLI/).
+# scripts/portal_setup.sh builds it; arms/sam/up.sh runs it when SAM_CONTAINER_IMAGE is set.
+ARG STR_IMAGE
+FROM ${STR_IMAGE}
+USER root
+COPY sam /usr/local/bin/sam
+COPY requirements-mcp.txt /tmp/requirements-mcp.txt
+# The benchmark's MCP servers (logs, orders API, monitor, 80 tools, incident) run as stdio
+# subprocesses of Agent Mesh, so they need Python with the mcp and pandas packages in here.
+RUN UV_PYTHON_PREFERENCE=only-system uv venv --python /usr/bin/python3 /opt/bench-venv \
+ && uv pip install --python /opt/bench-venv/bin/python -r /tmp/requirements-mcp.txt \
+ && chmod -R a+rX /opt/bench-venv \
+ && sam --version
+ENV SAM_TOOLS_DIR=/opt/sam/builtin-tools BENCH_MCP_PYTHON=/opt/bench-venv/bin/python
+ENTRYPOINT []

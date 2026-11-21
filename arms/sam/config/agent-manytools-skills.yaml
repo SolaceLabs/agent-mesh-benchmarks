@@ -1,0 +1,47 @@
+# SAM arm for the many-tools family (sam-skills): the same agent with the 80 tools
+# behind eight skills (data/manytools/skills-sam/<domain>/SKILL.md). Each skill's
+# tools: block starts its domain's stdio MCP server when the model calls
+# load_skill, and the tools are visible from the next step (skill tools stay
+# hidden until their skill is loaded in the session). Needs SAM_SKILLS_DIR pointed
+# at skills-sam and SAM_FEATURE_SKILL_MCP_STDIO=true (stdio from a skill is a
+# GA feature flag, off by default).
+apps:
+  - name: bench_agent
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "BenchAgent"
+      display_name: "Benchmark agent"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: "You are an operations assistant for Acme Corp. Use the company system tools to look up records and carry out requests, then answer with the specific values asked for."
+      max_llm_calls_per_task: 40
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/agent-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+      skills:
+        - name: crm
+        - name: billing
+        - name: inventory
+        - name: shipping
+        - name: hr
+        - name: calendar
+        - name: tickets
+        - name: analytics
+      tools:
+        - tool_type: builtin
+          tool_name: "execute_python_code"
+          timeout_seconds: 300

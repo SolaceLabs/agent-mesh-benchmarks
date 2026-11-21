@@ -1,0 +1,119 @@
+{
+ "carriers": {
+  "Northwind Freight": {
+   "sla": {
+    "ground": 6,
+    "express": 3,
+    "overnight": 1
+   },
+   "adders": {
+    "Mountain": 3,
+    "Pacific": 3
+   },
+   "credit_pct": 12.5,
+   "claim_per_kg": 10.0,
+   "claim_cap": 300,
+   "oversize_kg": 30,
+   "oversize_fee": 18.0,
+   "fuel_pct": 7.0,
+   "old_ground": 3,
+   "old_credit": 9.0
+  },
+  "SwiftShip": {
+   "sla": {
+    "ground": 4,
+    "express": 2,
+    "overnight": 1
+   },
+   "adders": {
+    "Southeast": 3,
+    "Alaska-Hawaii": 3
+   },
+   "credit_pct": 10.0,
+   "claim_per_kg": 25.0,
+   "claim_cap": 300,
+   "oversize_kg": 40,
+   "oversize_fee": 22.5,
+   "fuel_pct": 8.25,
+   "old_ground": 4,
+   "old_credit": 6.0
+  },
+  "ParcelPro": {
+   "sla": {
+    "ground": 4,
+    "express": 3,
+    "overnight": 1
+   },
+   "adders": {
+    "Midwest": 2,
+    "Southeast": 1
+   },
+   "credit_pct": 12.5,
+   "claim_per_kg": 15.0,
+   "claim_cap": 400,
+   "oversize_kg": 30,
+   "oversize_fee": 35.0,
+   "fuel_pct": 9.0,
+   "old_ground": 6,
+   "old_credit": 6.0
+  },
+  "BlueLine Logistics": {
+   "sla": {
+    "ground": 4,
+    "express": 2,
+    "overnight": 1
+   },
+   "adders": {
+    "Southeast": 2,
+    "Northeast": 3
+   },
+   "credit_pct": 10.0,
+   "claim_per_kg": 25.0,
+   "claim_cap": 200,
+   "oversize_kg": 30,
+   "oversize_fee": 25.0,
+   "fuel_pct": 7.0,
+   "old_ground": 6,
+   "old_credit": 6.0
+  },
+  "Meridian Express": {
+   "sla": {
+    "ground": 4,
+    "express": 3,
+    "overnight": 1
+   },
+   "adders": {
+    "Pacific": 3,
+    "Northeast": 1
+   },
+   "credit_pct": 10.0,
+   "claim_per_kg": 25.0,
+   "claim_cap": 200,
+   "oversize_kg": 35,
+   "oversize_fee": 35.0,
+   "fuel_pct": 8.25,
+   "old_ground": 4,
+   "old_credit": 8.0
+  },
+  "TerraCargo": {
+   "sla": {
+    "ground": 3,
+    "express": 2,
+    "overnight": 1
+   },
+   "adders": {
+    "Midwest": 3,
+    "Alaska-Hawaii": 3
+   },
+   "credit_pct": 5.0,
+   "claim_per_kg": 10.0,
+   "claim_cap": 200,
+   "oversize_kg": 45,
+   "oversize_fee": 18.0,
+   "fuel_pct": 11.5,
+   "old_ground": 3,
+   "old_credit": 4.0
+  }
+ },
+ "platinum_extra_credit_pts": 5
+}

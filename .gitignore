@@ -1,0 +1,35 @@
+# Environments and caches
+.venv*/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+overhead/.langgraph_api/
+
+# Agent Mesh binaries come from a release, never from git
+/bin/
+overhead/prod/sam-image/sam
+
+# Run outputs are published as release assets, not committed
+/results/
+overhead/prod/out/
+*.log
+# The log-investigation corpus is data, not run output.
+!data/**/*.log
+
+# Downloaded data; dabstep/fetch.py rebuilds it. The DABstep answer key and the
+# leaderboard dump are third-party data and are never committed.
+/data/dabstep/
+
+# Credentials
+*.env
+
+# Portal setup output and container-mode state
+.portal.env
+.state/
+arms/sam/container/sam
+/original
+
+# Agent Mesh writes its built-in skills into SAM_SKILLS_DIR at startup; only the generated domain skills are tracked.
+data/manytools/skills-sam/sam-*/
+data/manytools/skills-sam/BUILDER_SKILLS_CHECKLIST.md

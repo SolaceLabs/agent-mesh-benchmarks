@@ -1,0 +1,11 @@
+{"taskId": "rp-hr-1", "turns": ["How many vacation days do I get each year?"], "expect": ["23"], "peers": ["HRPolicy"]}
+{"taskId": "rp-hr-2", "turns": ["If I don't use all my vacation, how many days can I carry over?"], "expect": ["5"], "peers": ["HRPolicy"]}
+{"taskId": "rp-it-1", "turns": ["What's the VPN server for the east region?"], "expect": ["vpn-east"], "peers": ["ITHelpdesk"]}
+{"taskId": "rp-it-2", "turns": ["How long does a new laptop take to arrive?"], "expect": ["4"], "peers": ["ITHelpdesk"]}
+{"taskId": "rp-fac-1", "turns": ["What time does parking garage B open?"], "expect": ["6:30"], "peers": ["Facilities"]}
+{"taskId": "rp-fac-2", "turns": ["How many people fit in meeting room Atlas?"], "expect": ["14"], "peers": ["Facilities"]}
+{"taskId": "rp-legal-1", "turns": ["How long is our standard NDA term?"], "expect": ["3 year"], "peers": ["Legal"]}
+{"taskId": "rp-legal-2", "turns": ["Above what contract value do we need legal review?"], "expect": ["250"], "peers": ["Legal"]}
+{"taskId": "rp-travel-1", "turns": ["What's the nightly hotel cap when I travel for work?"], "expect": ["240"], "peers": ["TravelDesk"]}
+{"taskId": "rp-two-1", "turns": ["Two questions: what's the hotel cap per night, and how many vacation days do I get?"], "expect": ["240", "23"], "peers": ["HRPolicy", "TravelDesk"]}
+{"taskId": "rp-none-1", "turns": ["What is 17 times 3?"], "expect": ["51"], "peers": []}

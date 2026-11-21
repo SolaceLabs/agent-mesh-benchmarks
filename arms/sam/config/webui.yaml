@@ -1,0 +1,32 @@
+# WebUI entrypoint for the SAM arm. Same as examples/entrypoints/webui_entrypoint_example.yaml
+# except: a 32 MB artifact limit so DABstep's 23.6 MB payments.csv can be uploaded (it also bounds
+# late-embed resolution), and no system_purpose / response_format, which are deployment-specific
+# prompt text the Deep Agents arm has no counterpart for.
+apps:
+  - name: bench_webui
+    app_config:
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      session_secret_key: "bench-only-secret"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/webui.db"
+        default_behavior: "PERSISTENT"
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_GATEWAY_LLM_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+      gateway_id: bench-webui-gw
+      fastapi_host: 127.0.0.1
+      fastapi_port: ${BENCH_SAM_PORT, 8800}
+      enable_embed_resolution: true
+      gateway_artifact_content_limit_bytes: 32000000
+      sse_max_queue_size: 2000
+      task_logging:
+        enabled: true
+        log_status_updates: true
+        log_artifact_events: true
+        log_file_parts: false

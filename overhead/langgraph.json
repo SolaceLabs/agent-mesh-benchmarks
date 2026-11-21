@@ -1,0 +1,4 @@
+{
+  "dependencies": ["."],
+  "graphs": {"agent": "./da_graph.py:graph"}
+}

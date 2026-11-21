@@ -1,0 +1,117 @@
+# Three-tier SAM arm for the multi-hop family: an orchestrator (BenchAgent, the
+# agent the harness talks to) delegates to a SalesLead peer, which delegates to
+# an OrdersAnalyst peer, the only agent with the orders API (agent-api.yaml's
+# tools). Same instructions and descriptions as the da-chain arm
+# (arms/da/agent.py CHAIN_ORCHESTRATOR_PROMPT, SALES_LEAD_*, ORDERS_ANALYST_*).
+apps:
+  - name: bench_orchestrator
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "BenchAgent"
+      display_name: "Orchestrator"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: "You are an orchestrator. You do not answer from data yourself: delegate every question to the sales lead, then present its result to the user."
+      max_llm_calls_per_task: 40
+
+      agent_card:
+        description: "Orchestrator: routes requests to specialist agents and presents their results."
+      agent_card_publishing: { interval_seconds: 10 }
+      agent_discovery: { enabled: true }
+      inter_agent_communication:
+        allow_list: ["SalesLead"]
+        request_timeout_seconds: 1800
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/agent-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+  - name: bench_sales_lead
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "SalesLead"
+      display_name: "Sales lead"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: "You are the sales lead. You do not query data yourself: delegate the data work to the orders analyst, then return its result."
+      max_llm_calls_per_task: 40
+
+      agent_card:
+        description: "Sales lead: answers sales and orders questions by directing the orders analyst."
+      agent_card_publishing: { interval_seconds: 10 }
+      agent_discovery: { enabled: true }
+      inter_agent_communication:
+        allow_list: ["OrdersAnalyst"]
+        request_timeout_seconds: 1800
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/sales-lead-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+  - name: bench_orders_analyst
+    broker:
+      dev_mode: true
+    app_config:
+      agent_name: "OrdersAnalyst"
+      display_name: "Orders analyst"
+      namespace: ${NAMESPACE, solace-agent-mesh}
+      supports_streaming: true
+
+      model:
+        model: ${BENCH_MODEL, claude-sonnet-5-5}
+        api_base: ${BENCH_ANTHROPIC_BASE_URL, https://api.anthropic.com}
+        api_key: ${ANTHROPIC_API_KEY}
+
+      instruction: "You are a data analyst agent."
+      max_llm_calls_per_task: 40
+
+      agent_card:
+        description: "Orders analyst: fetches orders from the orders API and computes answers and tables over them."
+      agent_card_publishing: { interval_seconds: 10 }
+      agent_discovery: { enabled: true }
+      inter_agent_communication:
+        allow_list: []
+
+      session_service:
+        type: sql
+        database_url: "sqlite:///${BENCH_STATE_DIR}/orders-analyst-sessions.db"
+        default_behavior: "PERSISTENT"
+      artifact_service:
+        type: filesystem
+        base_path: ${BENCH_STATE_DIR}/artifacts
+        artifact_scope: namespace
+
+      tools:
+        - tool_type: builtin
+          tool_name: "execute_python_code"
+          timeout_seconds: 300
+        - tool_type: mcp
+          connection_params:
+            type: stdio
+            command: "${BENCH_MCP_PYTHON}"
+            # By path, not -m: the stdio launcher does not apply a working directory.
+            args: ["${BENCH_ROOT}/apisession/mcp_server.py"]

@@ -1,0 +1,116 @@
+[
+ {
+  "kind": "first_error",
+  "service": "payments",
+  "t": 7303.778671262583,
+  "rid": "197f61706c00",
+  "first": "PAY-7636",
+  "later": "PAY-9587"
+ },
+ {
+  "kind": "first_error",
+  "service": "checkout",
+  "t": 10820.698160261181,
+  "rid": "a07a5feda999",
+  "first": "CHK-8215",
+  "later": "CHK-3320"
+ },
+ {
+  "kind": "first_error",
+  "service": "inventory",
+  "t": 12480.957615268853,
+  "rid": "fd4ab362910d",
+  "first": "INV-4304",
+  "later": "INV-6912"
+ },
+ {
+  "kind": "first_error",
+  "service": "payments",
+  "t": 7436.66927489605,
+  "rid": "59745a109c10",
+  "first": "PAY-9266",
+  "later": "PAY-5475"
+ },
+ {
+  "kind": "first_error",
+  "service": "checkout",
+  "t": 7467.550853321496,
+  "rid": "bea2df7bfbc9",
+  "first": "CHK-4546",
+  "later": "CHK-3951"
+ },
+ {
+  "kind": "first_error",
+  "service": "inventory",
+  "t": 11934.117332356109,
+  "rid": "bbdd314cb9f1",
+  "first": "INV-7761",
+  "later": "INV-8794"
+ },
+ {
+  "kind": "root_cause",
+  "service": "inventory",
+  "t": 6780.2077412837025,
+  "rid": "291a12e13db4",
+  "root": "SQLTransientConnectionException",
+  "others": [
+   "ReservationException",
+   "StockStoreException"
+  ]
+ },
+ {
+  "kind": "root_cause",
+  "service": "payments",
+  "t": 3093.6022334576955,
+  "rid": "dd910a26a728",
+  "root": "DeadlockLoserDataAccessException",
+  "others": [
+   "PaymentProcessingException",
+   "GatewayClientException"
+  ]
+ },
+ {
+  "kind": "root_cause",
+  "service": "checkout",
+  "t": 4780.641565576025,
+  "rid": "605ca5da81bb",
+  "root": "SocketTimeoutException",
+  "others": [
+   "CheckoutFailedException",
+   "PricingServiceException"
+  ]
+ },
+ {
+  "kind": "root_cause",
+  "service": "inventory",
+  "t": 5922.509535304366,
+  "rid": "52f357759e17",
+  "root": "JsonParseException",
+  "others": [
+   "ReservationException",
+   "WarehouseSyncException"
+  ]
+ },
+ {
+  "kind": "root_cause",
+  "service": "payments",
+  "t": 10966.406067118472,
+  "rid": "901aad40fe31",
+  "root": "ConnectException",
+  "others": [
+   "PaymentProcessingException",
+   "GatewayClientException"
+  ]
+ },
+ {
+  "kind": "root_cause",
+  "service": "checkout",
+  "t": 5640.276065871438,
+  "rid": "62ecd092bbca",
+  "root": "OptimisticLockException",
+  "others": [
+   "CheckoutFailedException",
+   "PricingServiceException"
+  ]
+ }
+]
