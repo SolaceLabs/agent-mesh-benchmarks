@@ -3,8 +3,8 @@ each side's pass rate, for every cost row of the post.
 
   python -m analysis.repro_compare --published <dir of the published results> [--repro results]
 
-The published records are the raw results of the original runs (the published-runs-2026-11 release
-asset of this repository). The reproduction is scripts/reproduce_cost.sh: Agent Mesh from release
+The published records are the raw results of the original runs, which are not published as raw
+data. The reproduction is scripts/reproduce_cost.sh: Agent Mesh from release
 2.588.1 and Deep Agents 0.7.34, straight to the Anthropic API.
 """
 

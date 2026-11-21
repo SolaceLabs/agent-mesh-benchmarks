@@ -9,9 +9,9 @@ The harness, data generators, graders and analysis behind two posts about Solace
   Deep Agents, Google ADK, Microsoft Agent Framework and Strands Agents on equal 4-core containers
   with a simulated model.
 
-Everything needed to re-run both is here. The raw results of the original runs and of the
-reproduction on release 2.588.1 are release assets of this repository; [RESULTS.md](RESULTS.md) says
-where each set is, how to fetch it, and which script prints every figure the posts quote.
+Everything needed to re-run both is here. The raw results of the reproduction on release 2.588.1,
+which the posts quote, are a release of this repository; [RESULTS.md](RESULTS.md) says how to fetch
+them and which script prints every figure the posts quote.
 
 ## What is measured, and how
 
@@ -47,7 +47,7 @@ common/          pricing, the recording proxy, records
 <family>/        generator and grader per workload: deliverables (tables), dabstep, longsession, logsession,
                  uploadsession, apisession, overflow (incident), hopsession (delegation), manytools, feed
                  (monitor), triage (ticket routing)
-analysis/        comparisons; repro_compare.py sets a re-run beside the published records
+analysis/        figures and comparisons; cost_post_figures.py prints every cost figure of the post
 scripts/         runners per family; reproduce_cost.sh re-runs every published cost row
 overhead/prod/   the runtime harness: compose.yaml, run.py, per-framework servers, aws/ (provision, run, teardown)
 provenance/      the build and AWS scripts the original runs used
@@ -100,7 +100,7 @@ Agent Mesh (`bin/sam-main1104` and similar), which are not distributed.
 
    ```bash
    ANTHROPIC_ENV=... OPENROUTER_ENV=... bash scripts/reproduce_cost.sh
-   .venv/bin/python -m analysis.repro_compare --published <published results dir>
+   .venv/bin/python -m analysis.cost_post_figures --set reproduced   # compare with RESULTS.md
    ```
 
    `reproduce_cost.sh` runs three lanes side by side (`runs`, `sessions`, `others`) and can run one

@@ -53,8 +53,8 @@ table as Deep Agents' does, and the table results do not reproduce.
 - [ ] `ANTHROPIC_ENV=... OPENROUTER_ENV=... bash scripts/reproduce_cost.sh` finishes all three lanes
       (`results/repro-lane-*.log` end without a traceback).
 - [ ] The accounting gate passes for every arm of every family.
-- [ ] `.venv/bin/python -m analysis.repro_compare --published <published results>` produced; note each
-      row whose ratio differs from the published one by more than its run-to-run spread.
+- [ ] `.venv/bin/python -m analysis.cost_post_figures --set reproduced` produced; set it beside the
+      published set (RESULTS.md) and note each row whose ratio differs by more than its run-to-run spread.
 
 ## Runtime run (about $3 of AWS or one 16-core Linux host, about 5 hours)
 
