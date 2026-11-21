@@ -2,8 +2,8 @@
 
 The cost study's workloads on OpenAI's GPT-6 Sol and GPT-6 Luna and on Google's Gemini 4 Neon, with Agent Mesh
 release 2.588.1 (release container) against Deep Agents 0.7.34, the same tasks and instructions as the Claude runs.
-Raw results: release `model-families-2026-11-19` (`model-families-results.tar.zst`, extract at the repository
-root).
+The raw results of these runs are not published; the figures below come from them, and the scripts here re-run
+them.
 
 ## How each model was reached
 

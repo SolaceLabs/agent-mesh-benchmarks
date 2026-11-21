@@ -3,7 +3,7 @@
   python -m analysis.cost_post_figures --set published --base <published results dir>
   python -m analysis.cost_post_figures --set reproduced [--base results]
 
-`published` reads the records of the original runs (the published-runs-2026-11 release asset);
+`published` reads the records of the original runs (not published as raw data);
 `reproduced` reads this repository's results (release 2.588.1 and Deep Agents 0.7.34, straight to
 the Anthropic API; uploads from the ten-run set). Every cost is the provider's own usage priced at
 Anthropic list prices. Ratios are Agent Mesh over Deep Agents, mean cost per run, unless a line
@@ -116,17 +116,28 @@ def boot_ci(a, b, iters=5000):
                     for s in ([rng.choice(common) for _ in common] for _ in range(iters)))
     return ratios[int(0.025 * iters)], ratios[int(0.975 * iters) - 1]
 
+UPLOAD_FALLBACK = {"rerunB-uploads/": "repro-uploadsession/"}
+
 
 class Fig:
     def __init__(self, base: pathlib.Path, spec: dict):
         self.base, self.spec = base, spec
+
+    def path(self, rel):
+        """The record file under base; a run of reproduce_cost.sh has no follow-up reruns, so
+        uploads fall back to its own three-session set."""
+        p = self.base / rel
+        for missing, own in UPLOAD_FALLBACK.items():
+            if not p.exists() and rel.startswith(missing):
+                return self.base / (own + rel[len(missing):])
+        return p
 
     def pair(self, fam, model):
         """Each side may pool several record files, joined with '|'; the first names the proxy log."""
         ds = DATASET.get(fam)
         out = []
         for spec in self.spec[fam]:
-            paths = [self.base / p.format(m=model) for p in spec.split("|")]
+            paths = [self.path(p.format(m=model)) for p in spec.split("|")]
             out += [paths[0], [r for p in paths for r in records(p, ds)]]
         return tuple(out)
 

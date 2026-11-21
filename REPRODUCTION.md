@@ -10,7 +10,7 @@ Every published cost row of *Same Model, a Fraction of the Bill*, re-run with th
   sets, seeds, repetitions and arms (`scripts/reproduce_cost.sh`).
 
 ```bash
-python -m analysis.repro_compare --published <published results>   # the table below
+python -m analysis.repro_compare --published <original results>    # the table below (original records: not published)
 python -m analysis.gate_all results/repro-*                          # the accounting gate, every arm
 ```
 
@@ -93,7 +93,7 @@ hundredths, all on the same side of 1.0.
 
 ## Why the changed rows moved
 
-`python -m analysis.repro_decompose --published <published results>` splits each changed row into
+`python -m analysis.repro_decompose --published <original results>` (original records: not published) splits each changed row into
 each side's calls and tokens. Two effects explain most of it.
 
 - **Agent Mesh 2.588.1 sends four more tools on every call** than the November 4 build:
@@ -176,7 +176,8 @@ Google ADK and Microsoft Agent Framework ran straight to the API in the publishe
 not re-run; their records are set against the reproduced Agent Mesh and Deep Agents rows
 (`analysis/fw-spec-reproduced.json`, `python -m analysis.fw_compare analysis/fw-spec-reproduced.json`). Cost per
 task or session as a multiple of Agent Mesh's, Claude Sonnet 5.5; published in brackets. Uploads use the
-ten-session rerun (B below) for Agent Mesh and Deep Agents.
+ten-session rerun (B below) for Agent Mesh and Deep Agents. The Google ADK and Microsoft Agent Framework
+records are from the original runs, which are not published as raw data.
 
 | Framework | Tables | DABstep | 40 turns | Uploads | Logs |
 |---|---:|---:|---:|---:|---:|
