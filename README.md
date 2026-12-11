@@ -150,3 +150,6 @@ Copyright 2026 Solace Corporation. Licensed under the Apache License 2.0; see [L
 Attribution 4.0, as described in `dabstep/vendor/README.md`. Datasets the scripts download (DABstep,
 the Bitext customer-support dataset under CDLA-Sharing-1.0) keep their own licences and are not
 redistributed here.
+
+The licences of the Python packages the harness installs are listed in [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute and [SECURITY.md](SECURITY.md) to report a vulnerability.

@@ -7,7 +7,7 @@ them.
 
 ## How each model was reached
 
-- **GPT-6 Sol and Luna:** through Solace's internal OpenAI-compatible LiteLLM proxy to Amazon Bedrock, Chat
+- **GPT-6 Sol and Luna:** through an OpenAI-compatible LiteLLM proxy in front of Amazon Bedrock, Chat
   Completions on both sides. To re-run them, point the harness at your own OpenAI-compatible endpoint for these
   models (`LITELLM_BASE` in the env file); prices and caching then follow that endpoint. Agent Mesh used its OpenAI provider (`openai/<model>`), Deep Agents LangChain's `ChatOpenAI`
   (`common/chat_models.py`). Priced at the proxy's Bedrock rates (`common/pricing.py`).

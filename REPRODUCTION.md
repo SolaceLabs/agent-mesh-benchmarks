@@ -16,7 +16,7 @@ python -m analysis.gate_all results/repro-*                          # the accou
 
 ## What differs from the published runs
 
-- The published Agent Mesh and Deep Agents runs went through an internal LLM proxy: Solace's LiteLLM
+- The published Agent Mesh and Deep Agents runs went through an LLM proxy: a LiteLLM
   proxy in front of Amazon Bedrock, so Claude was served by Bedrock rather than by Anthropic's API.
   The recording proxy re-applied Deep Agents' cache marks on that route. Google ADK and Microsoft
   Agent Framework went straight to the API. Here every arm goes straight to the API. Two results

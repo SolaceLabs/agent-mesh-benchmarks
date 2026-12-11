@@ -11,14 +11,14 @@ dependencies = [
     "langchain-anthropic==1.7.10",
     "langgraph==1.2.20",
     "anthropic==2.3.0",
-    "pandas",
-    "pyarrow",
-    "duckdb",
-    "jmespath",
-    "httpx",
-    "tabulate",
-    "huggingface-hub>=2.3.0",
-    "mcp>=1.0",
+    "pandas==3.1.0",
+    "pyarrow==26.0.0",
+    "duckdb==2.0.0",
+    "jmespath==1.1.0",
+    "httpx==0.28.1",
+    "tabulate==0.10.0",
+    "huggingface-hub==2.3.0",
+    "mcp==2.3.0",
     "langchain-openai==1.7.4",
     "langchain-google-genai==4.4.3",
 ]
@@ -28,5 +28,5 @@ package = false
 
 [dependency-groups]
 dev = [
-    "pytest>=9.2.0",
+    "pytest==9.2.0",
 ]
