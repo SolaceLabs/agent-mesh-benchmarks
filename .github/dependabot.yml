@@ -1,0 +1,13 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  # Version pins are what make the published results reproducible, so Dependabot
+  # raises security updates for Python packages only.
+  - package-ecosystem: uv
+    directory: /
+    open-pull-requests-limit: 0
+    schedule:
+      interval: weekly
