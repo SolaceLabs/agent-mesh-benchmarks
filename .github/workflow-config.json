@@ -1,0 +1,8 @@
+{
+  "sca_scanning": {
+    "fossa": {
+      "policy": { "mode": "BLOCK", "block_on": ["policy_conflict"] },
+      "vulnerability": { "mode": "REPORT" }
+    }
+  }
+}

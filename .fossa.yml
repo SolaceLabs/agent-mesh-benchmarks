@@ -1,5 +1,13 @@
 version: 3
 
+project:
+  locator: SolaceLabs_agent-mesh-benchmarks
+  id: SolaceLabs_agent-mesh-benchmarks
+  name: agent-mesh-benchmarks
+  teams: []
+  labels:
+    - python
+
 # Resolve dependencies from uv.lock only. Without this, FOSSA can also resolve
 # arms/sam/container/requirements-mcp.txt, which pins only mcp and pandas, and report
 # transitive versions that this repository does not lock.
@@ -7,3 +15,10 @@ targets:
   only:
     - type: uv
       path: .
+
+
+paths:
+  exclude: ["./.git", "./.github"]
+
+telemetry:
+  scope: full

@@ -1,0 +1,26 @@
+name: SCA Scan
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write
+  packages: read
+  actions: read
+  statuses: write
+  checks: write
+  pull-requests: write
+
+jobs:
+  sca_scan:
+    # Fork PRs can't read FOSSA_API_KEY, so only scan pushes and same-repo PRs.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    uses: SolaceDev/solace-public-workflows/.github/workflows/sca-scan-and-guard.yaml@8c75ed5b0117a1fb3e39b84484f9dd7918a1399e # main
+    with:
+      setup_actions: '["setup-python", "setup-uv"]'
+      python_version: "3.12"
+    secrets:
+      FOSSA_API_KEY: ${{ secrets.FOSSA_API_KEY }}
