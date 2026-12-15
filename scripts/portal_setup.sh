@@ -11,6 +11,10 @@
 #   --app-image  the Agent Mesh image archive; its `sam` is the one the runtime study runs on a
 #                Solace broker (only needed for the runtime study).
 # Writes .portal.env, which scripts/release_env.sh reads.
+#
+# The STR image comes from an archive, not a registry, so it has no digest to pin in a FROM line.
+# scripts/portal-archives.sha256 pins the archives of the published runs instead; for any other
+# archive, compare the printed checksum with `file_checksum` in the release's bom.yaml.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cli="" str_image="" app_image=""
@@ -24,6 +28,22 @@ while [ $# -gt 0 ]; do
 done
 [ -f "$cli" ] || { echo "--cli: the Linux CLI archive from CLI/" >&2; exit 2; }
 [ -f "$str_image" ] || { echo "--str-image: the STR image archive from Images/<arch>/" >&2; exit 2; }
+
+sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
+check_archive() {
+  local name got want
+  name="$(basename "$1")"
+  got="$(sha256 "$1")"
+  want="$(awk -v n="$name" '$2 == n {print $1}' "$root/scripts/portal-archives.sha256")"
+  if [ -z "$want" ]; then
+    echo "$name: sha256 $got, not an archive of the published runs; check it against the release's bom.yaml" >&2
+  elif [ "$got" != "$want" ]; then
+    echo "$name: sha256 $got, expected $want" >&2; exit 1
+  fi
+}
+check_archive "$cli"
+check_archive "$str_image"
+[ -z "$app_image" ] || check_archive "$app_image"
 
 ctx="$root/arms/sam/container"
 tar -xzf "$cli" -C "$ctx" sam

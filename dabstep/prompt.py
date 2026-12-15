@@ -1,8 +1,18 @@
+# SPDX-FileCopyrightText: 2026 Solace Corporation
+# SPDX-FileCopyrightText: 2025 Alexander David Egg, Martin Iglesias Goyanes, Andreu Mora, Friso H. Kingma, Thomas Wolf, Leandro Von Werra
+# SPDX-License-Identifier: Apache-2.0 AND CC-BY-4.0
 """DABstep task prompt, identical for both arms except where the files live.
 
-Adapted from DABstep's own chat_llm_task_prompt (vendor/prompts.py): the
-question, the answer guidelines, and the instruction to read the documentation
-first. The FINAL ANSWER line is ours, so one extractor grades both arms.
+TEMPLATE is adapted from chat_llm_task_prompt in DABstep (vendor/prompts.py), (c) 2025 by the
+DABstep authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/):
+https://huggingface.co/spaces/adyen/DABstep/blob/d4431c2e4a695cbe43c33aab2adaa304a37ae64a/baseline/prompts.py
+
+Changes from the original:
+- The data files are named, with where they are for each arm, instead of a data directory path.
+- The two reminders to read the documentation are one instruction that names manual.md and
+  payments-readme.md.
+- The sentences around the question and the guidelines are reworded.
+- A FINAL ANSWER line is added, so one extractor grades both arms.
 """
 
 CONTEXT_FILES = ["payments.csv", "fees.json", "manual.md", "payments-readme.md",

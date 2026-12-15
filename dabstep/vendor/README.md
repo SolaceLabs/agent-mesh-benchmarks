@@ -15,5 +15,6 @@ Goyanes, Andreu Mora, Friso H. Kingma, Thomas Wolf and Leandro Von Werra is lice
 [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
 These files keep that licence; the rest of this repository is under the Apache License 2.0.
 
-Changes: `test_scorer.py` imports the scorer from this folder (`from scorer import question_scorer`)
-instead of from its upstream package. The other two files are unchanged.
+Changes: each file has a licence and source header, and `test_scorer.py` imports the scorer from this
+folder (`from scorer import question_scorer`) instead of from its upstream package. Nothing else is
+changed. `../prompt.py` adapts the task prompt in `prompts.py` and lists its own changes.

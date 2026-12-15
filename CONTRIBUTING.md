@@ -34,7 +34,7 @@ The DCO check on the pull request fails until every commit is signed off.
 - Run `uv run pytest` first.
 - Pins in `pyproject.toml` and `uv.lock` are what make the published results reproducible. Do not bump a
   dependency in an unrelated change. If you must, regenerate [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md)
-  as its header describes.
+  with `python scripts/third_party_licenses.py`.
 - Do not commit credentials, internal hostnames or customer data. Run outputs belong in release assets, not in git.
 
 ## Licence

@@ -147,9 +147,9 @@ Docker (cgroupfs driver) works; the AWS scripts are one way to get an identical 
 
 Copyright 2026 Solace Corporation. Licensed under the Apache License 2.0; see [LICENSE](LICENSE) and
 [NOTICE](NOTICE). The vendored DABstep files in `dabstep/vendor/` are under Creative Commons
-Attribution 4.0, as described in `dabstep/vendor/README.md`. Datasets the scripts download (DABstep,
+Attribution 4.0, as described in `dabstep/vendor/README.md`, and `dabstep/prompt.py` adapts one of their prompts. Datasets the scripts download (DABstep,
 the Bitext customer-support dataset under CDLA-Sharing-1.0) keep their own licences and are not
 redistributed here.
 
-The licences of the Python packages the harness installs are listed in [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
+The licences of the Python packages the harness and the runtime study's images install are listed in [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
 See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute and [SECURITY.md](SECURITY.md) to report a vulnerability.

@@ -1,6 +1,6 @@
 FROM python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
-COPY overhead/prod/locks/strands.txt /tmp/requirements.txt
-RUN pip install --no-cache-dir -r /tmp/requirements.txt
+COPY overhead/prod/locks/requirements-strands.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir --require-hashes -r /tmp/requirements.txt
 WORKDIR /app
 COPY arms/__init__.py /app/arms/__init__.py
 COPY arms/fs_tools.py /app/arms/fs_tools.py
