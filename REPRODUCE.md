@@ -18,7 +18,9 @@ record every deviation.
       `ANTHROPIC_API_KEY=...`, and an OpenRouter key in a file `OPENROUTER_API_KEY=...`.
 - [ ] From the portal release: the Linux CLI archive (`CLI/`) and the STR image archive
       (`Images/<arch>/`); for the runtime study also the Agent Mesh image archive.
-      Check each against `file_checksum` in the release's `solace-agent-mesh-<version>-bom.yaml`.
+      `scripts/portal_setup.sh` checks the arm64 CLI and STR archives of release 2.588.1 against
+      `scripts/portal-archives.sha256`. Check any other archive against `file_checksum` in the
+      release's `solace-agent-mesh-<version>-bom.yaml`.
 
 ## Setup
 

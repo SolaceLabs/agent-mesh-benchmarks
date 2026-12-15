@@ -1,3 +1,8 @@
+# SPDX-FileCopyrightText: 2025 Alexander David Egg, Martin Iglesias Goyanes, Andreu Mora, Friso H. Kingma, Thomas Wolf, Leandro Von Werra
+# SPDX-License-Identifier: CC-BY-4.0
+# Source: https://huggingface.co/spaces/adyen/DABstep/blob/d4431c2e4a695cbe43c33aab2adaa304a37ae64a/dabstep_benchmark/evaluation/scorer.py
+# Changes: added this header.
+
 import re
 from typing import Union
 import math

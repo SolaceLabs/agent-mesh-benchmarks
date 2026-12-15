@@ -17,7 +17,9 @@ GPT-6 and Gemini runs in [MODELS.md](MODELS.md). Their figures are in REPRODUCTI
 MODELS.md, and the scripts here re-run them.
 
 In the published archives, local paths, the benchmark machine's host name and user names in the logs are
-replaced with placeholders (`<repo>`, `~`, `bench-host`, `bench`); every measured value is unchanged. The
+replaced with placeholders (`<repo>`, `~`, `bench-host`, `bench`), and the ticket text in the ticket-routing
+records is removed, because it comes from the Bitext dataset, which has its own licence (CDLA-Sharing-1.0) and is
+not redistributed here; `triage/gen.py` rebuilds the tickets from it. Every measured value is unchanged. The
 proxy logs of the two set-aside `invalid-no-api-tools` runs are left out, because they listed files on the
 benchmark machine, so the accounting gate reports `NO PROXY LOG` for those records.
 

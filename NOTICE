@@ -7,3 +7,4 @@ dabstep/vendor/ contains files from DABstep: Data Agent Benchmark for Multi-step
 (https://huggingface.co/spaces/adyen/DABstep), (c) 2025 by Alexander David Egg, Martin Iglesias Goyanes,
 Andreu Mora, Friso H. Kingma, Thomas Wolf and Leandro Von Werra, licensed under Creative Commons
 Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/). See dabstep/vendor/README.md.
+dabstep/prompt.py adapts the task prompt in dabstep/vendor/prompts.py; its header lists the changes.

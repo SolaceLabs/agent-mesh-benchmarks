@@ -1,9 +1,12 @@
 """Ticket-triage tasks: route one customer-support ticket at a time to its category.
 
 Source: the Bitext customer-support dataset (26,872 labelled tickets, 11
-categories), downloaded separately. A stratified sample of 11 tickets per
-category, fixed seed. Every arm gets the same category descriptions: the agents
-in their prompt, the decision node as its question's criteria.
+categories), downloaded separately from
+https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset
+It has its own licence (CDLA-Sharing-1.0), so neither it nor the sample in data/triage/ is
+committed or published with results. A stratified sample of 11 tickets per category, fixed
+seed. Every arm gets the same category descriptions: the agents in their prompt, the decision
+node as its question's criteria.
 
   python -m triage.gen <path to bitext.csv>
 """

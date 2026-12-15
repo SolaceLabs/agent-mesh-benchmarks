@@ -1,8 +1,9 @@
 #!/bin/bash
 # Runs on the benchmark server: Deep Agents built from two package sets, alternated on one machine,
 # all levels, three repetitions each. "old" is what the published runs' era installed
-# (locks/da-2026-11-10.txt), "new" what release 2.588.1's run installed (locks/da.txt). Only the
-# lock file differs, so the difference between the two is the dependencies'.
+# (locks/requirements-da-2026-11-10.txt), "new" what release 2.588.1's run installed
+# (locks/requirements-da.txt). Only the requirements file differs, so the difference between the two
+# is the dependencies'.
 #
 #   TAG=-aws-da-packages bash overhead/prod/aws/run_da_packages.sh
 set -u
@@ -14,7 +15,7 @@ for v in old new; do
   ctx=$(mktemp -d)
   mkdir -p "$ctx/locks"
   cp Dockerfile.da da_server.py "$ctx/"
-  if [ "$v" = old ]; then cp locks/da-2026-11-10.txt "$ctx/locks/da.txt"; else cp locks/da.txt "$ctx/locks/da.txt"; fi
+  if [ "$v" = old ]; then cp locks/requirements-da-2026-11-10.txt "$ctx/locks/requirements-da.txt"; else cp locks/requirements-da.txt "$ctx/locks/requirements-da.txt"; fi
   docker build -q -t "ovh-da-$v" -f "$ctx/Dockerfile.da" "$ctx" >/dev/null
 done
 cd ~/bench

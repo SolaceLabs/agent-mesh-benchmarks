@@ -25,6 +25,9 @@ dependencies = [
 
 [tool.uv]
 package = false
+# The harness is bash scripts and Docker, so it runs on macOS and Linux (WSL on Windows). Locking only
+# those keeps Windows-only packages out, among them pywin32, which bundles LGPL-2.1-or-later code.
+environments = ["sys_platform == 'darwin'", "sys_platform == 'linux'"]
 
 [dependency-groups]
 dev = [

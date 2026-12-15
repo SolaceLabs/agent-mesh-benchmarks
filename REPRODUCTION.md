@@ -160,8 +160,8 @@ all levels; `overhead/prod/aws/run_da_packages.sh`, results in `overhead/prod/ou
 
 | Deep Agents packages | Peak turns/s | App CPU ms/turn, 200 users | p95 at 400 users |
 |---|---:|---:|---:|
-| Installed November 10 (`locks/da-2026-11-10.txt`) | 79.6 | 43.1 | 14.6 s |
-| Installed November 18 (`locks/da.txt`) | 106.6 | 38.0 | 4.4 s |
+| Installed November 10 (`locks/requirements-da-2026-11-10.txt`) | 79.6 | 43.1 | 14.6 s |
+| Installed November 18 (`locks/requirements-da.txt`) | 106.6 | 38.0 | 4.4 s |
 | Published | 78.4 | 44.0 | 14.8 s |
 
 The November 10 packages reproduce the published Deep Agents figures; the November 18 packages give
@@ -206,8 +206,8 @@ As installed, Google ADK and Microsoft Agent Framework cost 2.2 to 29 times as m
 
 *Serve More AI Agent Traffic per CPU Core*, re-run on one dedicated c7g.4xlarge (November 19), all five
 frameworks on the same server, same levels and three repetitions (`overhead/prod/aws/`). Agent Mesh
-is the `sam` of release 2.588.1's app image; every other image installs from the lock files in
-`overhead/prod/locks/`, taken from this run. Published in brackets.
+is the `sam` of release 2.588.1's app image; every other image installs from the hash-pinned
+`overhead/prod/locks/requirements-*.txt`, taken from this run. Published in brackets.
 
 ```bash
 python -m analysis.runtime_table --dir overhead/prod/out/aws-2588 \

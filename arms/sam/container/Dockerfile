@@ -2,6 +2,8 @@
 # image (Images/<arch>/), which carries the Secure Tool Runtime's tools including the Python sandbox
 # behind execute_python_code, plus the `sam` binary from the release's Linux CLI archive (CLI/).
 # scripts/portal_setup.sh builds it; arms/sam/up.sh runs it when SAM_CONTAINER_IMAGE is set.
+# The base image is loaded from the portal archive, so it has no registry digest to pin here;
+# portal_setup.sh checks the archive against scripts/portal-archives.sha256 before loading it.
 ARG STR_IMAGE
 FROM ${STR_IMAGE}
 USER root

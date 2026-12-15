@@ -21,6 +21,9 @@ overhead/prod/out/
 # leaderboard dump are third-party data and are never committed.
 /data/dabstep/
 
+# Ticket text from the Bitext dataset (CDLA-Sharing-1.0). Build it locally with triage/gen.py; never commit it.
+/data/triage/
+
 # Credentials
 *.env
 

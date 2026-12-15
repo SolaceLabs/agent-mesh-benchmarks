@@ -8,13 +8,15 @@ project:
   labels:
     - python
 
-# Resolve dependencies from uv.lock only. Without this, FOSSA can also resolve
-# arms/sam/container/requirements-mcp.txt, which pins only mcp and pandas, and report
-# transitive versions that this repository does not lock.
+# The harness (uv.lock) and the runtime study's images (requirements-*.txt; `setuptools` is FOSSA's
+# name for pip requirements files). Left out: arms/sam/container/requirements-mcp.txt, which pins
+# only mcp and pandas, so FOSSA would report transitive versions that this repository does not lock.
 targets:
   only:
     - type: uv
       path: .
+    - type: setuptools
+      path: overhead/prod/locks
 
 
 paths:
