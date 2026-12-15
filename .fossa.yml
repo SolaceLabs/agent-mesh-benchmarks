@@ -16,11 +16,6 @@ targets:
     - type: uv
       path: .
 
-vendoredDependencies:
-  forceRescans: false
-  scanMethod: CLILicenseScan
-  licenseScanPathFilters:
-    exclude: ["./.git", "./.github"]
 
 paths:
   exclude: ["./.git", "./.github"]
