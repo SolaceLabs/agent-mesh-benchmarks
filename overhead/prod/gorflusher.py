@@ -8,17 +8,19 @@ import json
 import pathlib
 import sys
 
-from overhead.prod.gorstate import OWN, groups, short
+from overhead.prod.gorstate import groups, own_frames, short
 
 
 def state(frames: list[str]) -> str:
-    own = [f for f in frames if OWN in f]
-    if own and "flushLoop" in own[0]:
+    own = own_frames(frames)
+    if not own:
+        return "other"
+    if "flushLoop" in own[0]:
         return "idle (waiting for tick or signal)"
     if "Semacquire" in frames[0]:
         return "waiting on mutex in " + short(own[0])
     repo = next((f for f in own if "store.(*" in f), None)
-    return ("db: " + short(repo)) if repo else ("other: " + short(own[0]) if own else "other")
+    return ("db: " + short(repo)) if repo else ("other: " + short(own[0]))
 
 
 def main() -> None:

@@ -16,11 +16,13 @@ import sys
 
 WORKER = "entrypoint.(*GatewayCore).eventWorkerLoop"
 DISPATCH = "entrypoint.(*GatewayCore).eventDispatchLoop"
-OWN = "/solace-agent-mesh-go/internal/"
+# The module path differs between the release binaries and a build of the public source.
+OWN = re.compile(r"^github\.com/[^/]+/solace-agent-mesh(?:-go)?/internal/")
 
 
 def groups(text: str):
-    for block in text.split("\n\n"):
+    """(count, frames) per stack. The profile's header line sits directly above the first, largest group."""
+    for block in re.sub(r"\Agoroutine profile:.*\n", "", text).split("\n\n"):
         m = re.match(r"(\d+) @", block)
         if m:
             frames = [ln.split()[2] for ln in block.splitlines() if ln.startswith("#\t") and len(ln.split()) > 2]
@@ -28,19 +30,26 @@ def groups(text: str):
 
 
 def short(frame: str) -> str:
-    return frame.replace(OWN, "").split("/")[-1]
+    return OWN.sub("", frame).split("/")[-1]
+
+
+def own_frames(frames: list[str]) -> list[str]:
+    """The frames in Agent Mesh's own packages, innermost first."""
+    return [f for f in frames if OWN.match(f)]
 
 
 def worker_state(frames: list[str]) -> str:
-    own = [f for f in frames if OWN in f]
-    if own and own[0].startswith(OWN + "entrypoint.(*GatewayCore).eventWorkerLoop"):
+    own = own_frames(frames)
+    if not own:
+        return "other"
+    if OWN.sub("", own[0]).startswith(WORKER):
         return "idle (waiting for an event)"
     if "sync.runtime_SemacquireMutex" in frames[0] or "sync.(*Mutex).Lock" in "".join(frames[:3]):
         return "waiting on mutex in " + short(own[0])
     repo = next((f for f in own if "store.(*" in f), None)
     if repo:
         return "db: " + short(repo)
-    return "other: " + short(own[0]) if own else "other"
+    return "other: " + short(own[0])
 
 
 def dispatcher_state(frames: list[str]) -> str:

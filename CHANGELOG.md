@@ -12,6 +12,8 @@ All notable changes to this repository are listed here. Published result sets ar
   regenerate it.
 - CC BY 4.0 licence, source and change notices in the DABstep files.
 - `scripts/portal-archives.sha256`, which `scripts/portal_setup.sh` checks before it loads a release archive.
+- `scripts/source_setup.sh`, which builds Agent Mesh from its public source without a Solace Product Portal login, and
+  `scripts/setup_smoke.py`, which checks the result of either setup script without an API key.
 
 ### Changed
 - Direct dependencies in `pyproject.toml` are pinned to the versions `uv.lock` already resolved.
@@ -20,6 +22,13 @@ All notable changes to this repository are listed here. Published result sets ar
 - The runtime study's lock files are renamed to `overhead/prod/locks/requirements-*.txt` and carry hashes, which the
   image builds check. Their versions are unchanged: they are what the measured runs installed.
 - The Debian base images are pinned by digest.
+
+### Fixed
+- `overhead/prod/gorstate.py` and `gorflusher.py`, which read goroutine dumps, count the first stack of each dump and
+  recognise idle workers, for release binaries and source builds. No published figure comes from these scripts.
+
+### Removed
+- `provenance/`, the build and server scripts of the original runs. They built commits that are not public.
 
 ## reproduction-2.588.1
 

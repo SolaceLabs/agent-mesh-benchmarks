@@ -2,8 +2,8 @@
 #
 #   ANTHROPIC_ENV=/path/to/anthropic.env . scripts/release_env.sh
 #
-# Container mode (the default) needs only Solace Product Portal downloads: run scripts/portal_setup.sh
-# once, and every Agent Mesh arm runs in the image it built (arms/sam/container). Native mode runs a
+# Container mode (the default): run scripts/portal_setup.sh (Solace Product Portal downloads) or
+# scripts/source_setup.sh (the public source) once, and every Agent Mesh arm runs in the image it built (arms/sam/container). Native mode runs a
 # `sam` binary on the host instead: put it at bin/$SAM_BUILD and set RELEASE_TOOLS_DIR to a tools
 # directory that holds the Python sandbox (python_executor) for the host's platform.
 #
@@ -17,7 +17,7 @@ if [ -n "${RELEASE_TOOLS_DIR:-}" ]; then
   unset SAM_CONTAINER_IMAGE
   export BENCH_STATE_ROOT="${BENCH_STATE_ROOT:-${TMPDIR:-/tmp}/agent-mesh-benchmarks}"
 else
-  [ -f "$_bench_root/.portal.env" ] || { echo "run scripts/portal_setup.sh first (or set RELEASE_TOOLS_DIR)" >&2; return 1; }
+  [ -f "$_bench_root/.portal.env" ] || { echo "run scripts/portal_setup.sh or scripts/source_setup.sh first (or set RELEASE_TOOLS_DIR)" >&2; return 1; }
   set -a
   . "$_bench_root/.portal.env"
   set +a

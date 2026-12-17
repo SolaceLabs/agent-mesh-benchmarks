@@ -1,0 +1,44 @@
+name: Public source build
+
+# Builds Agent Mesh from its public source, as REPRODUCE.md describes, and runs one task against a
+# simulated model. It takes long, so it runs only when that path changes or on demand.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Tag of SolaceProducts/solace-agent-mesh to build
+        default: v2.617.0
+  pull_request:
+    paths:
+      - .github/workflows/source-build.yml
+      - arms/sam/container/**
+      - arms/sam/config/**
+      - arms/sam/up.sh
+      - overhead/mock_anthropic.py
+      - scripts/source_setup.sh
+      - scripts/setup_smoke.py
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      # The build needs more disk than the runner has free: drop preinstalled SDKs it does not use.
+      - run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+      - run: uv sync --frozen
+      - run: bash scripts/source_setup.sh --ref "$REF"
+        env:
+          REF: ${{ inputs.ref || 'v2.617.0' }}
+      - run: df -h / && docker system df && docker images
+      - run: uv run --frozen --with aiohttp==3.14.5 python -m scripts.setup_smoke

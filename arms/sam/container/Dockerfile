@@ -1,8 +1,8 @@
-# Agent Mesh for the cost study, built only from Solace Product Portal downloads: the release's STR
-# image (Images/<arch>/), which carries the Secure Tool Runtime's tools including the Python sandbox
-# behind execute_python_code, plus the `sam` binary from the release's Linux CLI archive (CLI/).
-# scripts/portal_setup.sh builds it; arms/sam/up.sh runs it when SAM_CONTAINER_IMAGE is set.
-# The base image is loaded from the portal archive, so it has no registry digest to pin here;
+# Agent Mesh for the cost study: a Secure Tool Runtime (STR) image, which carries the tools including
+# the Python sandbox behind execute_python_code, plus the `sam` binary. scripts/portal_setup.sh takes
+# both from Solace Product Portal downloads (Images/<arch>/ and CLI/), and scripts/source_setup.sh
+# builds both from the public source. arms/sam/up.sh runs it when SAM_CONTAINER_IMAGE is set.
+# The base image is a local one on both routes, so it has no registry digest to pin here;
 # portal_setup.sh checks the archive against scripts/portal-archives.sha256 before loading it.
 ARG STR_IMAGE
 FROM ${STR_IMAGE}
