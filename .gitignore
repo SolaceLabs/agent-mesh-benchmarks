@@ -27,8 +27,9 @@ overhead/prod/out/
 # Credentials
 *.env
 
-# Portal setup output and container-mode state
+# Agent Mesh setup output, the public source checkout and container-mode state
 .portal.env
+.source/
 .state/
 arms/sam/container/sam
 /original

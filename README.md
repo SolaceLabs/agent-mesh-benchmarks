@@ -50,18 +50,18 @@ common/          pricing, the recording proxy, records
 analysis/        figures and comparisons; cost_post_figures.py prints every cost figure of the post
 scripts/         runners per family; reproduce_cost.sh re-runs every published cost row
 overhead/prod/   the runtime harness: compose.yaml, run.py, per-framework servers, aws/ (provision, run, teardown)
-provenance/      the build and AWS scripts the original runs used
 ```
 
 ## Reproduce the cost study
 
 Requirements: macOS or Linux with Docker, Python 3.12 with [uv](https://docs.astral.sh/uv/), an
-Anthropic API key, an OpenRouter key for the two decision-node arms, and Agent Mesh from the
-[Solace Product Portal](https://products.solace.com/). No Agent Mesh source code is needed.
+Anthropic API key, an OpenRouter key for the two decision-node arms, and Agent Mesh, either release
+2.588.1 from the [Solace Product Portal](https://products.solace.com/) (login required) or a build of
+its [public source](https://github.com/SolaceProducts/solace-agent-mesh) (no login).
 
 Run the families through `scripts/reproduce_cost.sh`, or source `scripts/release_env.sh` before running a
-single family's `scripts/run_*.sh`: without it, those scripts default to the original source builds of
-Agent Mesh (`bin/sam-main1104` and similar), which are not distributed.
+single family's `scripts/run_*.sh`: without it, those scripts look for the pre-release builds of the
+original runs (`bin/sam-main1104` and similar), which are not distributed.
 
 1. Environment and data:
 
@@ -73,9 +73,12 @@ Agent Mesh (`bin/sam-main1104` and similar), which are not distributed.
    # the other families' data is committed under data/
    ```
 
-2. Agent Mesh from the Solace Product Portal. From the release (Products, then Agent_Mesh, then
-   the release), download for the architecture your Docker runs (`arm64` on Apple silicon, `amd64`
-   on most other machines):
+2. Agent Mesh, by one of two routes. Each comes with its own licence terms; read them before you run
+   a comparison.
+
+   **Release 2.588.1 from the Solace Product Portal**, the version behind the reproduction results.
+   From the release (Products, then Agent_Mesh, then the release), download for the architecture your
+   Docker runs (`arm64` on Apple silicon, `amd64` on most other machines):
 
    - `CLI/solace-agent-mesh-<version>-cli-linux-<arch>.tar.gz`, the `sam` binary;
    - from `Images/<arch>/`, the Secure Tool Runtime image archive (`solace-agent-mesh-str`), which
@@ -88,6 +91,20 @@ Agent Mesh (`bin/sam-main1104` and similar), which are not distributed.
    ```bash
    bash scripts/portal_setup.sh --cli <cli archive> --str-image <STR image archive> [--app-image <app image archive>]
    ```
+
+   **The public source**, with no login. This builds the same container, and the binary for the
+   runtime study, from a tag of the source repository. The build took 26 minutes on a GitHub-hosted
+   runner:
+
+   ```bash
+   bash scripts/source_setup.sh                    # v2.617.0, or another tag with --ref
+   uv run --with aiohttp==3.14.5 python -m scripts.setup_smoke   # optional check, no API key
+   ```
+
+   The source is public from v2.617.0 on, so this route measures a later version than 2.588.1, and
+   its costs and throughput can differ from [RESULTS.md](RESULTS.md). Say which version you ran when
+   you report results. The result files are named `sam-2588` on either route, because the analysis
+   scripts look for that name.
 
    Agent Mesh runs in the container; Deep Agents and the other frameworks run on the host. The
    container reaches the recording proxy through Docker's host gateway, and the repository is
@@ -109,7 +126,7 @@ Agent Mesh (`bin/sam-main1104` and similar), which are not distributed.
 ## Reproduce the runtime study
 
 ```bash
-overhead/prod/sam-image/extract_sam.sh <app image archive>               # Agent Mesh from the portal's app image
+overhead/prod/sam-image/extract_sam.sh <app image archive>               # portal route only; source_setup.sh already put the binary there
 STATE_DIR=~/bench-aws overhead/prod/aws/provision.sh                     # one c7g.4xlarge, SSH from your IP only
 # copy the repository to ~/bench on the server, then on the server:
 TAG=-aws-2588 bash overhead/prod/aws/run_all.sh                          # about 5 hours

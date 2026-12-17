@@ -1,0 +1,22 @@
+# The `sam` binary from the public Agent Mesh source. The build context is a source checkout;
+# scripts/source_setup.sh runs this and writes the binary next to this file.
+# The steps are those of the source's own Dockerfile, without the web UI, which the benchmark does
+# not use. The binary has the Solace client, so it also serves the runtime study.
+FROM golang:1.27-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS builder
+ARG VERSION
+WORKDIR /src
+COPY . .
+RUN go mod download
+RUN go run ./cmd/generate-connector-schema -o pkg/schema/schemas/connector.schema.yaml \
+ && go run -tags nosolace ./cmd/gen-openapi -out /tmp/openapi \
+ && cp /tmp/openapi/sam-openapi.yaml internal/platform/openapispec/spec/sam-openapi.yaml
+RUN set -e; for t in test_harness:sam-test-harness xlsx:sam-excel docx:sam-docx build_apply:sam-build-apply; do \
+      tool="${t%%:*}"; dir="internal/builtinskills/files/${t##*:}/tools/$tool"; \
+      mkdir -p "$dir"; \
+      CGO_ENABLED=0 go build -tags nosolace -o "$dir/$tool" "./tools/go/$tool"; \
+    done
+RUN v=github.com/SolaceProducts/solace-agent-mesh/internal/samversion \
+ && go build -ldflags "-X $v.Version=$VERSION -X $v.STRVersion=$VERSION" -o /out/sam ./cmd/sam
+
+FROM scratch
+COPY --from=builder /out/sam /sam
